@@ -71,6 +71,14 @@ class AdminMenuService implements ServiceInterface
             'edit_posts',
             'edit-tags.php?taxonomy=' . PropertyTaxonomies::TAXONOMY_NEARBY . '&post_type=property'
         );
+
+        add_submenu_page(
+            'homlity-real-estate',
+            __('Etiquetas', 'homlity-real-estate'),
+            __('Etiquetas', 'homlity-real-estate'),
+            'edit_posts',
+            'edit-tags.php?taxonomy=' . PropertyTaxonomies::TAXONOMY_TAG . '&post_type=property'
+        );
     }
 
     private function registerGeoMenu(): void

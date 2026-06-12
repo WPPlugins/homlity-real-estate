@@ -90,9 +90,6 @@ class PropertySearchService implements ServiceInterface
                 $this->extractTermIds($params[$key] ?? null),
                 $taxonomy
             );
-            if ($taxonomy === PropertyTaxonomies::TAXONOMY_OPERATION && $termIds) {
-                $termIds = PropertyTaxonomies::expandOperationTermIds($termIds);
-            }
             if ($termIds) {
                 $args['tax_query'][] = [
                     'taxonomy' => $taxonomy,

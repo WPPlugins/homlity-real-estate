@@ -297,9 +297,6 @@ class TemplateService implements ServiceInterface
             foreach ($taxMap as $param => $taxonomy) {
                 if (!empty($_GET[$param])) {
                     $terms = array_map('sanitize_text_field', (array) wp_unslash($_GET[$param]));
-                    if ($taxonomy === PropertyTaxonomies::TAXONOMY_OPERATION) {
-                        $terms = PropertyTaxonomies::expandOperationTermSlugs($terms);
-                    }
                     $taxQuery[] = [
                         'taxonomy' => $taxonomy,
                         'field' => 'slug',
@@ -320,9 +317,6 @@ class TemplateService implements ServiceInterface
                     continue;
                 }
                 $terms = [sanitize_title($qvValue)];
-                if ($taxonomy === PropertyTaxonomies::TAXONOMY_OPERATION) {
-                    $terms = PropertyTaxonomies::expandOperationTermSlugs($terms);
-                }
                 $taxQuery[] = [
                     'taxonomy' => $taxonomy,
                     'field' => 'slug',

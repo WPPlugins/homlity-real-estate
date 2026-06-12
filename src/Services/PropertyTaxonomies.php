@@ -28,6 +28,7 @@ class PropertyTaxonomies implements ServiceInterface
     public function register(): void
     {
         add_action('init', [$this, 'registerTaxonomies']);
+        add_action('init', [$this, 'ensureDefaultTerms'], 20);
         add_filter('pll_get_taxonomies', [$this, 'registerWithPolylang'], 10, 2);
     }
 
@@ -224,6 +225,27 @@ class PropertyTaxonomies implements ServiceInterface
             $taxonomies[] = self::TAXONOMY_NEARBY;
         }
         return $taxonomies;
+    }
+
+    public function ensureDefaultTerms(): void
+    {
+        $this->ensureDefaultTag('destacado');
+    }
+
+    private function ensureDefaultTag(string $name): void
+    {
+        if (!taxonomy_exists(self::TAXONOMY_TAG)) {
+            return;
+        }
+
+        $term = term_exists($name, self::TAXONOMY_TAG);
+        if ($term) {
+            return;
+        }
+
+        wp_insert_term($name, self::TAXONOMY_TAG, [
+            'slug' => sanitize_title($name),
+        ]);
     }
 
     /**

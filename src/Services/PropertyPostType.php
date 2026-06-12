@@ -647,6 +647,7 @@ class PropertyPostType implements ServiceInterface
         $typeTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_TYPE, ['fields' => 'ids']);
         $featureTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_FEATURE, ['fields' => 'ids']);
         $nearbyTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_NEARBY, ['fields' => 'ids']);
+        $tagTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_TAG, ['fields' => 'ids']);
 
         $location = [];
         foreach ($this->locationTaxonomies as $key => $taxonomy) {
@@ -714,6 +715,7 @@ class PropertyPostType implements ServiceInterface
                 'neighborhood' => $location['neighborhood'] ?? 0,
                 'features' => array_map('intval', is_array($featureTerms) ? $featureTerms : []),
                 'nearby' => array_map('intval', is_array($nearbyTerms) ? $nearbyTerms : []),
+                'tags' => array_map('intval', is_array($tagTerms) ? $tagTerms : []),
             ],
             'options' => [
                 'operations' => $this->termsToOptions(PropertyTaxonomies::TAXONOMY_OPERATION),
@@ -732,10 +734,12 @@ class PropertyPostType implements ServiceInterface
                 'gallery_items' => $galleryItems,
                 'feature_groups' => $this->featureGroupsOptions(),
                 'nearby_options' => $this->termsToOptions(PropertyTaxonomies::TAXONOMY_NEARBY),
+                'tag_options' => $this->termsToOptions(PropertyTaxonomies::TAXONOMY_TAG),
             ],
             'restUrl' => esc_url_raw(rest_url()),
             'nonce' => wp_create_nonce('wp_rest'),
             'taxonomies' => $this->locationTaxonomies,
+            'manageTagsUrl' => admin_url('edit-tags.php?taxonomy=' . PropertyTaxonomies::TAXONOMY_TAG . '&post_type=' . self::POST_TYPE),
             'validation' => [
                 'message' => sanitize_text_field(wp_unslash((string) ($_GET['homlity_validation_error'] ?? ''))),
                 'fields' => array_values(array_filter(array_map('sanitize_key', explode(',', sanitize_text_field(wp_unslash((string) ($_GET['homlity_validation_fields'] ?? ''))))))),
@@ -1357,11 +1361,13 @@ class PropertyPostType implements ServiceInterface
         $this->saveGalleryFromRequest($postId);
         $this->saveFeatureTerms($postId);
         $this->saveNearbyTerms($postId);
+        $this->saveTagTerms($postId);
 
         $this->saveLocationTerms($postId);
         $this->saveOperationTerm($postId);
         $this->saveTypeTerm($postId);
         $this->saveAutomaticCodeIfNeeded($postId);
+        $this->maybeNormalizePublishedSlug($postId);
 
         if (!empty($validationErrors)) {
             $this->appendValidationErrorToRedirect($validationErrors);
@@ -1641,6 +1647,20 @@ class PropertyPostType implements ServiceInterface
         wp_set_object_terms($postId, $nearbyIds, PropertyTaxonomies::TAXONOMY_NEARBY, false);
     }
 
+    private function saveTagTerms(int $postId): void
+    {
+        $raw = $_POST['property_tags'] ?? [];
+        $tagIds = [];
+        if (is_array($raw)) {
+            $tagIds = array_map('absint', $raw);
+        } else {
+            $tagIds = array_map('absint', array_filter(array_map('trim', explode(',', (string) $raw))));
+        }
+
+        $tagIds = array_values(array_filter($tagIds));
+        wp_set_object_terms($postId, $tagIds, PropertyTaxonomies::TAXONOMY_TAG, false);
+    }
+
     /**
      * @param mixed $value
      * @return array<int, string>
@@ -1890,6 +1910,70 @@ class PropertyPostType implements ServiceInterface
         }
 
         return (string) $num;
+    }
+
+    private function maybeNormalizePublishedSlug(int $postId): void
+    {
+        $post = get_post($postId);
+        if (!$post instanceof \WP_Post || $post->post_type !== self::POST_TYPE) {
+            return;
+        }
+
+        if ($post->post_status !== 'publish') {
+            return;
+        }
+
+        $title = trim((string) $post->post_title);
+        if ($title === '') {
+            return;
+        }
+
+        $currentSlug = sanitize_title((string) $post->post_name);
+        if (!$this->shouldReplacePlaceholderSlug($currentSlug)) {
+            return;
+        }
+
+        $desiredSlug = sanitize_title($title);
+        if ($desiredSlug === '') {
+            return;
+        }
+
+        $uniqueSlug = wp_unique_post_slug(
+            $desiredSlug,
+            $postId,
+            $post->post_status,
+            $post->post_type,
+            (int) $post->post_parent
+        );
+
+        if ($uniqueSlug === '' || $uniqueSlug === $post->post_name) {
+            return;
+        }
+
+        remove_action('save_post_' . self::POST_TYPE, [$this, 'saveMeta'], 10);
+        wp_update_post([
+            'ID' => $postId,
+            'post_name' => $uniqueSlug,
+        ]);
+        add_action('save_post_' . self::POST_TYPE, [$this, 'saveMeta'], 10, 2);
+    }
+
+    private function shouldReplacePlaceholderSlug(string $slug): bool
+    {
+        if ($slug === '') {
+            return true;
+        }
+
+        $placeholders = [
+            'auto-draft',
+            'borrador-automatico',
+        ];
+
+        if (in_array($slug, $placeholders, true)) {
+            return true;
+        }
+
+        return (bool) preg_match('/^(auto-draft|borrador-automatico)(-\d+)?$/', $slug);
     }
 
     private function saveLocationTerms(int $postId): void

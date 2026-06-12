@@ -248,6 +248,7 @@
     var _af = useState(String(meta.condition || '')), condition = _af[0], setCondition = _af[1];
     var _af2 = useState((selected.features || []).map(function (id) { return String(id); })), selectedFeatures = _af2[0], setSelectedFeatures = _af2[1];
     var _af3 = useState((selected.nearby || []).map(function (id) { return String(id); })), selectedNearby = _af3[0], setSelectedNearby = _af3[1];
+    var _af4 = useState((selected.tags || []).map(function (id) { return String(id); })), selectedTags = _af4[0], setSelectedTags = _af4[1];
 
     var defaultAgent = String(meta.agent_id || app.currentUserId || '');
     var _ag = useState(String(meta.gallery || '')), gallery = _ag[0], setGallery = _ag[1];
@@ -296,6 +297,7 @@
     var users = (opts.users || []).map(function (u) { return { id: u.id, name: u.label }; });
     var featureGroups = opts.feature_groups || [];
     var nearbyOptions = opts.nearby_options || [];
+    var tagOptions = opts.tag_options || [];
     var selectedOperation = (opts.operations || []).find(function (o) { return String(o.id) === String(operation); });
     var operationSlug = String((selectedOperation && (selectedOperation.slug || selectedOperation.name)) || '').toLowerCase();
     var isRent = operationSlug.indexOf('arr') !== -1 || operationSlug.indexOf('alquil') !== -1 || operationSlug.indexOf('rent') !== -1;
@@ -836,6 +838,24 @@
             })
           ),
           hidden('property_features', selectedFeatures.join(','))
+        ),
+        h('section', { className: 'hpe-card hpe-span-2' },
+          h('h2', null, 'Etiquetas'),
+          h('p', { className: 'description' }, 'Selecciona una o varias etiquetas para clasificar el inmueble.'),
+          h(MultiSelectChips, {
+            options: tagOptions,
+            value: selectedTags,
+            onChange: setSelectedTags,
+            placeholder: 'Buscar etiquetas...'
+          }),
+          hidden('property_tags', selectedTags.join(',')),
+          h('p', { className: 'description' },
+            h('a', {
+              href: app.manageTagsUrl || '#',
+              target: '_blank',
+              rel: 'noopener noreferrer'
+            }, 'Administrar etiquetas')
+          )
         ),
         h('section', { className: 'hpe-card hpe-span-2' },
           h('h2', null, 'Lugares cercanos'),
