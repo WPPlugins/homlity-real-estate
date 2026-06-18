@@ -40,6 +40,7 @@ use Homlity\PluginInmobiliario\Services\SeoGeoSchemaService;
 use Homlity\PluginInmobiliario\Services\SeoGeoSettingsService;
 use Homlity\PluginInmobiliario\Services\SeoIntegrationService;
 use Homlity\PluginInmobiliario\Services\SeoService;
+use Homlity\PluginInmobiliario\Services\HomlityPlansService;
 use Homlity\PluginInmobiliario\Services\SettingsService;
 use Homlity\PluginInmobiliario\Services\TemplateService;
 use Homlity\PluginInmobiliario\Services\UnavailablePropertyShortcodesService;
@@ -61,6 +62,7 @@ class PluginBootstrap
             // Core WordPress services
             new I18nService(),
             new VersionService(),
+            new HomlityPlansService(),
             new SettingsService(),
             new PropertyPostType(),
             new PropertyTaxonomies(),

@@ -16,6 +16,25 @@ class AdminMenuService implements ServiceInterface
     public function register(): void
     {
         add_action('admin_menu', [$this, 'registerMenus']);
+        add_action('admin_head', [$this, 'printMenuIconStyles']);
+    }
+
+    public function printMenuIconStyles(): void
+    {
+        $slugs = [
+            'homlity-real-estate',
+            'homlity-real-estate-geo',
+            'homlity-real-estate-management',
+            'homlity-real-estate-types',
+            'homlity-real-estate-settings',
+        ];
+
+        $selectors = implode(',', array_map(
+            static fn(string $s): string => "#adminmenu #toplevel_page_{$s} .wp-menu-image img",
+            $slugs
+        ));
+
+        echo '<style>' . $selectors . '{width:20px!important;height:20px!important;object-fit:contain;}</style>';
     }
 
     public function registerMenus(): void
@@ -29,7 +48,7 @@ class AdminMenuService implements ServiceInterface
 
     private function registerPropertiesMenu(): void
     {
-        $icon = HOMLITY_PLUGIN_URL . 'FAVICON.ico';
+        $icon = HOMLITY_PLUGIN_URL . 'icono.png';
         add_menu_page(
             __('Propiedades', 'homlity-real-estate'),
             __('Propiedades', 'homlity-real-estate'),
@@ -83,7 +102,7 @@ class AdminMenuService implements ServiceInterface
 
     private function registerGeoMenu(): void
     {
-        $icon = HOMLITY_PLUGIN_URL . 'FAVICON.ico';
+        $icon = HOMLITY_PLUGIN_URL . 'icono.png';
         add_menu_page(
             __('Georeferenciación', 'homlity-real-estate'),
             __('Georeferenciación', 'homlity-real-estate'),
@@ -115,7 +134,7 @@ class AdminMenuService implements ServiceInterface
 
     private function registerManagementMenu(): void
     {
-        $icon = HOMLITY_PLUGIN_URL . 'FAVICON.ico';
+        $icon = HOMLITY_PLUGIN_URL . 'icono.png';
         add_menu_page(
             __('Tipos de gestión', 'homlity-real-estate'),
             __('Tipos de gestión', 'homlity-real-estate'),
@@ -137,7 +156,7 @@ class AdminMenuService implements ServiceInterface
 
     private function registerTypesMenu(): void
     {
-        $icon = HOMLITY_PLUGIN_URL . 'FAVICON.ico';
+        $icon = HOMLITY_PLUGIN_URL . 'icono.png';
         add_menu_page(
             __('Tipos de inmuebles', 'homlity-real-estate'),
             __('Tipos de inmuebles', 'homlity-real-estate'),
@@ -169,15 +188,32 @@ class AdminMenuService implements ServiceInterface
 
     private function registerSettingsMenu(): void
     {
-        $icon = HOMLITY_PLUGIN_URL . 'FAVICON.ico';
+        $icon = HOMLITY_PLUGIN_URL . 'icono.png';
         add_menu_page(
-            __('Configuración del plugin', 'homlity-real-estate'),
-            __('Configuración', 'homlity-real-estate'),
+            __('Homlity', 'homlity-real-estate'),
+            __('Homlity', 'homlity-real-estate'),
             'manage_options',
             'homlity-real-estate-settings',
             [new SettingsService(), 'renderSettingsPage'],
             $icon,
             30
+        );
+
+        // WordPress auto-generates a first submenu identical to the parent.
+        // We rename it to "Configuración" so it has a meaningful label.
+        global $submenu;
+        if (isset($submenu['homlity-real-estate-settings'][0])) {
+            $submenu['homlity-real-estate-settings'][0][0] = __('Configuración', 'homlity-real-estate');
+        }
+
+        // Plans catalog — first item visible after Configuración.
+        add_submenu_page(
+            'homlity-real-estate-settings',
+            __('Integraciones', 'homlity-real-estate'),
+            __('Integraciones', 'homlity-real-estate'),
+            'manage_options',
+            'homlity-inicio',
+            [new HomlityPlansService(), 'renderPage']
         );
 
         /**
