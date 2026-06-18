@@ -17,6 +17,10 @@ class AdminMenuService implements ServiceInterface
     {
         add_action('admin_menu', [$this, 'registerMenus']);
         add_action('admin_head', [$this, 'printMenuIconStyles']);
+
+        $basename = plugin_basename(HOMLITY_RE_PLUGIN_FILE);
+        add_filter('plugin_action_links_' . $basename, [$this, 'addActionLinks']);
+        add_filter('plugin_row_meta', [$this, 'addRowMeta'], 10, 2);
     }
 
     public function printMenuIconStyles(): void
@@ -226,6 +230,32 @@ class AdminMenuService implements ServiceInterface
          *   });
          */
         do_action('homlity_plugin_register_integration_submenus', 'homlity-real-estate-settings');
+    }
+
+    public function addActionLinks(array $links): array
+    {
+        $extra = [
+            '<a href="' . esc_url(admin_url('admin.php?page=homlity-real-estate-settings')) . '">'
+                . esc_html__('Ajustes', 'homlity-real-estate') . '</a>',
+            '<a href="' . esc_url(wp_nonce_url(admin_url('update-core.php?force-check=1'), 'upgrade-core')) . '">'
+                . esc_html__('Comprobar actualización', 'homlity-real-estate') . '</a>',
+        ];
+
+        return array_merge($extra, $links);
+    }
+
+    public function addRowMeta(array $links, string $pluginFile): array
+    {
+        if (plugin_basename(HOMLITY_RE_PLUGIN_FILE) !== $pluginFile) {
+            return $links;
+        }
+
+        $links[] = '<a href="https://wordpress.org/support/plugin/homlity-real-estate/reviews/#new-post"'
+            . ' target="_blank" rel="noopener noreferrer"'
+            . ' title="' . esc_attr__('Califica el plugin', 'homlity-real-estate') . '">'
+            . '<span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></a>';
+
+        return $links;
     }
 
     public function redirectToPropertiesPage(): void
