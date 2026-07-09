@@ -16,6 +16,7 @@ use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyMapWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyRelatedWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyResultsTitleWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyCardWidget;
+use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\SimulatorWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertySummaryWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyContentWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyOperationPriceWidget;
@@ -25,6 +26,7 @@ use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyMediaTabsW
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyBreadcrumbWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyVideoWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyTechnicalSheetButtonWidget;
+use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyDynamicCodeButtonWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyFeaturedCitiesWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyFeaturedNeighborhoodsWidget;
 use Homlity\PluginInmobiliario\Integrations\Elementor\Widgets\PropertyFeaturedOperationsWidget;
@@ -130,6 +132,7 @@ class ElementorIntegrationService implements ServiceInterface
             PropertyMediaTabsWidget::class,
             PropertyVideoWidget::class,
             PropertyTechnicalSheetButtonWidget::class,
+            PropertyDynamicCodeButtonWidget::class,
             PropertyFeaturedCitiesWidget::class,
             PropertyFeaturedNeighborhoodsWidget::class,
             PropertyFeaturedOperationsWidget::class,
@@ -142,6 +145,7 @@ class ElementorIntegrationService implements ServiceInterface
             PropertyShareWidget::class,
             PropertyRelatedWidget::class,
             PropertyCardWidget::class,
+            SimulatorWidget::class,
         ];
 
         foreach ($widgets as $widgetClass) {

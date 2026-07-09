@@ -30,6 +30,7 @@ use Homlity\PluginInmobiliario\Services\PropertyAnalyticsService;
 use Homlity\PluginInmobiliario\Services\PropertyAnalyticsCleanupService;
 use Homlity\PluginInmobiliario\Services\PropertyCodeRoutingService;
 use Homlity\PluginInmobiliario\Services\PropertyContactClickTrackingService;
+use Homlity\PluginInmobiliario\Services\PropertySearchService;
 use Homlity\PluginInmobiliario\Services\PropertyTechnicalSheetDownloadTrackingService;
 use Homlity\PluginInmobiliario\Services\PropertyUnavailableService;
 use Homlity\PluginInmobiliario\Services\PropertyVisitTrackingService;
@@ -41,6 +42,7 @@ use Homlity\PluginInmobiliario\Services\SeoGeoSettingsService;
 use Homlity\PluginInmobiliario\Services\SeoIntegrationService;
 use Homlity\PluginInmobiliario\Services\SeoService;
 use Homlity\PluginInmobiliario\Services\HomlityPlansService;
+use Homlity\PluginInmobiliario\Services\SimulatorService;
 use Homlity\PluginInmobiliario\Services\SettingsService;
 use Homlity\PluginInmobiliario\Services\TemplateService;
 use Homlity\PluginInmobiliario\Services\UnavailablePropertyShortcodesService;
@@ -64,6 +66,7 @@ class PluginBootstrap
             new VersionService(),
             new HomlityPlansService(),
             new SettingsService(),
+            new SimulatorService(),
             new PropertyPostType(),
             new PropertyTaxonomies(),
             new AdminMenuService(),
@@ -80,6 +83,7 @@ class PluginBootstrap
             new CrmIntegrationService(),
             new CrmAdminService(),
             new TemplateService(),
+            new PropertySearchService(),
 
             // Homologation: canonical data mapping across all CRM integrations
             new HomologationRestController(),

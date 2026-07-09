@@ -43,6 +43,7 @@ $sortOptions = [
 $listActive = $config->defaultView() !== 'map';
 $mapActive  = !$listActive;
 $params = isset($params) && is_array($params) ? $params : [];
+$currentPage = max(1, (int) ($query->get('paged') ?: ($params['page'] ?? 1)));
 $paramToAttr = static function ($value): string {
     if (is_array($value)) {
         return implode(',', array_map('strval', $value));
@@ -124,6 +125,7 @@ $paramToAttr = static function ($value): string {
      data-card-feature-icon-age="<?php echo esc_attr(wp_json_encode($cardOptions['feature_icon_age'] ?? [])); ?>"
      data-card-feature-icon-condition="<?php echo esc_attr(wp_json_encode($cardOptions['feature_icon_condition'] ?? [])); ?>"
      data-card-feature-icon-code="<?php echo esc_attr(wp_json_encode($cardOptions['feature_icon_code'] ?? [])); ?>"
+     data-current-page="<?php echo esc_attr($currentPage); ?>"
      data-nonce="<?php echo esc_attr(wp_create_nonce('homlity_listing_nonce')); ?>"
      data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
      data-map-data="<?php echo esc_attr(wp_json_encode($mapData)); ?>"
@@ -131,10 +133,10 @@ $paramToAttr = static function ($value): string {
      data-map-tab-id="<?php echo esc_attr($mapTabId); ?>">
 
     <!-- ── Main container ────────────────────────────────────────────────── -->
-    <div class="container-fluid contenedor-visual-inmueble px-0">
+    <div class="container-fluid contenedor-homlity-inmueble px-0">
 
         <!-- ── Search header (filter btn + tabs + count + sort) ─────────── -->
-        <div class="clearfix mb-3 visualinmu-search-header">
+        <div class="clearfix mb-3 homlity-search-header">
 
             <div class="float-start d-flex align-items-center flex-wrap gap-2">
 
@@ -188,7 +190,7 @@ $paramToAttr = static function ($value): string {
                 <?php endif; ?>
 
                 <?php if ($config->showSort()) : ?>
-                <div class="visualinmu-btns-order">
+                <div class="homlity-btns-order">
                     <select class="form-select form-select-sm property-listing__sort"
                             aria-label="<?php esc_attr_e('Ordenar por', 'homlity-real-estate'); ?>">
                         <?php foreach ($sortOptions as $value => $label) : ?>
@@ -260,12 +262,12 @@ $paramToAttr = static function ($value): string {
         <!-- ── Paginación ────────────────────────────────────────────────── -->
         <?php if ($config->showPagination() && $query->max_num_pages > 1) : ?>
         <div class="property-listing__pagination mt-4"
-             data-current="1"
+             data-current="<?php echo esc_attr($currentPage); ?>"
              data-pages="<?php echo esc_attr($query->max_num_pages); ?>">
             <nav aria-label="<?php esc_attr_e('Paginación de inmuebles', 'homlity-real-estate'); ?>">
                 <ul class="pagination justify-content-center">
                     <?php for ($i = 1; $i <= $query->max_num_pages; $i++) : ?>
-                    <li class="page-item<?php echo $i === 1 ? ' active' : ''; ?>">
+                    <li class="page-item<?php echo $i === $currentPage ? ' active' : ''; ?>">
                         <button type="button"
                                 class="page-link property-listing__page-btn"
                                 data-page="<?php echo esc_attr($i); ?>">

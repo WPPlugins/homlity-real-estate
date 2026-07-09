@@ -6,11 +6,13 @@
  * No tokens, HMAC secrets, or CRM credentials are ever exposed.
  */
 
+let runtimeConfig = window.homlityConsignmentConfig || {};
+
 const getBase = () =>
-  window.homlityConsignmentConfig?.restBase ||
+  runtimeConfig.restBase ||
   `${window.location.origin}/wp-json/homlity/v1/consignment`;
 
-const getNonce = () => window.homlityConsignmentConfig?.nonce || '';
+const getNonce = () => runtimeConfig.nonce || '';
 
 const headers = (extra = {}) => ({
   'Content-Type': 'application/json',
@@ -26,6 +28,28 @@ export async function fetchConfig() {
     credentials: 'same-origin',
   });
   if (!res.ok) throw new Error('No se pudo cargar la configuración del formulario.');
+  const json = await res.json();
+  runtimeConfig = {
+    ...runtimeConfig,
+    nonce: json.nonce || runtimeConfig.nonce || '',
+  };
+  return json;
+}
+
+export async function geoSearch(query) {
+  const url = new URL(`${window.location.origin}/wp-json/homlity/v1/geo/search`);
+  url.searchParams.set('q', query);
+
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    headers: { 'X-WP-Nonce': getNonce() },
+    credentials: 'same-origin',
+  });
+
+  if (!res.ok) {
+    return [];
+  }
+
   return res.json();
 }
 

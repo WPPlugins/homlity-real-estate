@@ -35,18 +35,44 @@ class PropertyPostType implements ServiceInterface
         'age' => '_property_age',
         'code' => '_property_code',
         'address' => '_property_address',
+        'address_dane' => '_property_address_dane',
+        'address_complement' => '_property_address_complement',
+        'location_reference' => '_property_location_reference',
+        'maps_url' => '_property_maps_url',
         'latitude' => '_property_latitude',
         'longitude' => '_property_longitude',
+        'show_exact_address' => '_property_show_exact_address',
         'admin_included' => '_property_admin_included',
+        'negotiable' => '_property_negotiable',
+        'commercial_note' => '_property_commercial_note',
         'gallery' => '_property_gallery',
         'videos' => '_property_videos',
         'photos_360' => '_property_photos_360',
         'tour_360' => '_property_tour_360',
         'brochure' => '_property_brochure',
+        'photo_note' => '_property_photo_note',
         'featured' => '_property_featured',
+        'stratum' => '_property_stratum',
+        'floor' => '_property_floor',
+        'levels' => '_property_levels',
+        'elevators' => '_property_elevators',
+        'identification' => '_property_identification',
+        'contact_name' => '_property_contact_name',
+        'contact_email' => '_property_contact_email',
+        'contact_phone' => '_property_contact_phone',
+        'contact_whatsapp' => '_property_contact_whatsapp',
+        'consignant_type' => '_property_consignant_type',
         'agent_id' => '_property_agent_id',
+        'agent_name' => '_property_agent_name',
         'agent_phone' => '_property_agent_phone',
         'agent_email' => '_property_agent_email',
+        'agent_external_id' => '_property_agent_external_id',
+        'agent_role' => '_property_agent_role',
+        'agent_photo' => '_property_agent_photo',
+        'consignment_data_consent' => '_consignment_data_consent',
+        'consignment_authorization_consent' => '_consignment_authorization_consent',
+        'consignment_truth_declaration' => '_consignment_truth_declaration',
+        'consignment_contact_consent' => '_consignment_contact_consent',
     ];
 
     private array $locationTaxonomies = [
@@ -68,6 +94,8 @@ class PropertyPostType implements ServiceInterface
         add_filter('use_block_editor_for_post_type', [$this, 'useBlockEditorForPostType'], 10, 2);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
         add_action('admin_notices', [$this, 'renderValidationNotice']);
+        add_action('added_post_meta', [$this, 'syncConditionTermFromMeta'], 10, 4);
+        add_action('updated_post_meta', [$this, 'syncConditionTermFromMeta'], 10, 4);
         add_action('add_meta_boxes_' . self::POST_TYPE, [$this, 'removeLegacyMetaboxes'], 999);
         add_filter('manage_edit-' . self::POST_TYPE . '_columns', [$this, 'registerAdminColumns']);
         add_action('manage_' . self::POST_TYPE . '_posts_custom_column', [$this, 'renderAdminColumn'], 10, 2);
@@ -174,7 +202,16 @@ class PropertyPostType implements ServiceInterface
         ];
 
         foreach ($this->metaKeys as $metaKey) {
-            $isBoolean  = in_array($metaKey, [$this->metaKeys['featured'], $this->metaKeys['admin_included']], true);
+            $isBoolean  = in_array($metaKey, [
+                $this->metaKeys['featured'],
+                $this->metaKeys['admin_included'],
+                $this->metaKeys['show_exact_address'],
+                $this->metaKeys['negotiable'],
+                $this->metaKeys['consignment_data_consent'],
+                $this->metaKeys['consignment_authorization_consent'],
+                $this->metaKeys['consignment_truth_declaration'],
+                $this->metaKeys['consignment_contact_consent'],
+            ], true);
             $isArrayMeta = in_array($metaKey, $arrayMetaKeys, true);
 
             register_post_meta(self::POST_TYPE, $metaKey, [
@@ -356,7 +393,6 @@ class PropertyPostType implements ServiceInterface
             'bedrooms' => __('Habitaciones', 'homlity-real-estate'),
             'bathrooms' => __('Baños', 'homlity-real-estate'),
             'parking' => __('Parqueaderos', 'homlity-real-estate'),
-            'condition' => __('Estado', 'homlity-real-estate'),
             'age' => __('Edad (años)', 'homlity-real-estate'),
             'code' => __('Código de la propiedad', 'homlity-real-estate'),
             'address' => __('Dirección', 'homlity-real-estate'),
@@ -377,6 +413,25 @@ class PropertyPostType implements ServiceInterface
                     </td>
                 </tr>
             <?php endforeach; ?>
+            <tr>
+                <th scope="row"><label for="property_condition"><?php esc_html_e('Estado', 'homlity-real-estate'); ?></label></th>
+                <td>
+                    <?php
+                    $conditionAllTerms  = get_terms(['taxonomy' => PropertyTaxonomies::TAXONOMY_CONDITION, 'hide_empty' => false]);
+                    $conditionCurrentSlug = (string) get_post_meta($post->ID, $this->metaKeys['condition'], true);
+                    ?>
+                    <select id="property_condition" name="property_condition" class="regular-text">
+                        <option value=""><?php esc_html_e('Sin especificar', 'homlity-real-estate'); ?></option>
+                        <?php if (!is_wp_error($conditionAllTerms)): ?>
+                            <?php foreach ($conditionAllTerms as $conditionTerm): ?>
+                                <option value="<?php echo esc_attr($conditionTerm->slug); ?>" <?php selected($conditionCurrentSlug, $conditionTerm->slug); ?>>
+                                    <?php echo esc_html($conditionTerm->name); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </td>
+            </tr>
             <tr>
                 <th scope="row"><?php esc_html_e('Mapa', 'homlity-real-estate'); ?></th>
                 <td>
@@ -510,7 +565,8 @@ class PropertyPostType implements ServiceInterface
 
         $postId = isset($GLOBALS['post']) && $GLOBALS['post'] instanceof \WP_Post ? $GLOBALS['post']->ID : 0;
         $gallery = $postId ? get_post_meta($postId, $this->metaKeys['gallery'], true) : '';
-        $galleryIds = array_filter(array_map('absint', explode(',', (string) $gallery)));
+        $galleryRaw = is_array($gallery) ? $gallery : explode(',', (string) $gallery);
+        $galleryIds = array_filter(array_map('absint', $galleryRaw));
 
         $galleryItems = [];
         foreach ($galleryIds as $gid) {
@@ -638,16 +694,15 @@ class PropertyPostType implements ServiceInterface
         foreach ($this->metaKeys as $key => $metaKey) {
             $meta[$key] = get_post_meta($postId, $metaKey, true);
         }
-        $syncId = trim((string) get_post_meta($postId, '_homlity_sync_id', true));
-        $syncSource = trim((string) get_post_meta($postId, '_homlity_sync_source', true));
-        $isSyncedProperty = ($syncId !== '' || $syncSource !== '');
+        $isSyncedProperty = $this->isSyncedProperty($postId);
         $meta = $this->normalizeMediaMetaForEditor($postId, $meta);
 
-        $operationTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_OPERATION, ['fields' => 'ids']);
-        $typeTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_TYPE, ['fields' => 'ids']);
-        $featureTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_FEATURE, ['fields' => 'ids']);
-        $nearbyTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_NEARBY, ['fields' => 'ids']);
-        $tagTerms = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_TAG, ['fields' => 'ids']);
+        $operationTerms  = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_OPERATION, ['fields' => 'ids']);
+        $typeTerms       = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_TYPE, ['fields' => 'ids']);
+        $featureTerms    = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_FEATURE, ['fields' => 'ids']);
+        $nearbyTerms     = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_NEARBY, ['fields' => 'ids']);
+        $tagTerms        = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_TAG, ['fields' => 'ids']);
+        $conditionTerms  = wp_get_object_terms($postId, PropertyTaxonomies::TAXONOMY_CONDITION, ['fields' => 'slugs']);
 
         $location = [];
         foreach ($this->locationTaxonomies as $key => $taxonomy) {
@@ -688,7 +743,7 @@ class PropertyPostType implements ServiceInterface
 
         $currencies = (new CurrencyService())->supportedCurrencies();
         $users = get_users([
-            'role__in' => ['administrator', 'editor', 'author'],
+            'role__in' => ['administrator', 'editor', 'author', 'asesor_comercial', 'subscriber'],
             'orderby' => 'display_name',
             'order' => 'ASC',
             'fields' => ['ID', 'display_name', 'user_email'],
@@ -716,6 +771,7 @@ class PropertyPostType implements ServiceInterface
                 'features' => array_map('intval', is_array($featureTerms) ? $featureTerms : []),
                 'nearby' => array_map('intval', is_array($nearbyTerms) ? $nearbyTerms : []),
                 'tags' => array_map('intval', is_array($tagTerms) ? $tagTerms : []),
+                'condition' => !is_wp_error($conditionTerms) && !empty($conditionTerms) ? (string) $conditionTerms[0] : '',
             ],
             'options' => [
                 'operations' => $this->termsToOptions(PropertyTaxonomies::TAXONOMY_OPERATION),
@@ -735,6 +791,12 @@ class PropertyPostType implements ServiceInterface
                 'feature_groups' => $this->featureGroupsOptions(),
                 'nearby_options' => $this->termsToOptions(PropertyTaxonomies::TAXONOMY_NEARBY),
                 'tag_options' => $this->termsToOptions(PropertyTaxonomies::TAXONOMY_TAG),
+                'condition_options' => array_values(array_map(static function ($term) {
+                    return ['id' => $term->slug, 'label' => $term->name];
+                }, array_filter(
+                    get_terms(['taxonomy' => PropertyTaxonomies::TAXONOMY_CONDITION, 'hide_empty' => false]) ?: [],
+                    static fn ($t) => $t instanceof \WP_Term
+                ))),
             ],
             'restUrl' => esc_url_raw(rest_url()),
             'nonce' => wp_create_nonce('wp_rest'),
@@ -1765,9 +1827,7 @@ class PropertyPostType implements ServiceInterface
     {
         // Never auto-generate the code for CRM/webhook-synced properties.
         // For synced records, the code must come from the integration payload.
-        $syncId = trim((string) get_post_meta($postId, '_homlity_sync_id', true));
-        $syncSource = trim((string) get_post_meta($postId, '_homlity_sync_source', true));
-        if ($syncId !== '' || $syncSource !== '') {
+        if ($this->isSyncedProperty($postId)) {
             return;
         }
 
@@ -1988,6 +2048,32 @@ class PropertyPostType implements ServiceInterface
         }
     }
 
+    public function syncConditionTermFromMeta(int $metaId, int $postId, string $metaKey, $metaValue): void
+    {
+        if ($metaKey !== $this->metaKeys['condition']) {
+            return;
+        }
+        if (get_post_type($postId) !== self::POST_TYPE) {
+            return;
+        }
+
+        $value = sanitize_text_field((string) $metaValue);
+        if ($value === '') {
+            wp_set_object_terms($postId, [], PropertyTaxonomies::TAXONOMY_CONDITION, false);
+            return;
+        }
+
+        $slug = sanitize_title($value);
+        $term = term_exists($slug, PropertyTaxonomies::TAXONOMY_CONDITION);
+        if (!$term) {
+            $term = wp_insert_term($value, PropertyTaxonomies::TAXONOMY_CONDITION, ['slug' => $slug]);
+        }
+        if (!is_wp_error($term)) {
+            $termId = is_array($term) ? (int) $term['term_id'] : (int) $term;
+            wp_set_object_terms($postId, [$termId], PropertyTaxonomies::TAXONOMY_CONDITION, false);
+        }
+    }
+
     private function saveOperationTerm(int $postId): void
     {
         $taxonomy = PropertyTaxonomies::TAXONOMY_OPERATION;
@@ -2175,8 +2261,22 @@ class PropertyPostType implements ServiceInterface
         if ($postId <= 0) {
             return false;
         }
-        $syncId = trim((string) get_post_meta($postId, '_homlity_sync_id', true));
-        $syncSource = trim((string) get_post_meta($postId, '_homlity_sync_source', true));
-        return ($syncId !== '' || $syncSource !== '');
+
+        $metaPairs = [
+            ['_homlity_sync_id', '_homlity_sync_source'],
+            ['_simi_sync_id', '_simi_sync_source'],
+            ['_wasi_sync_id', '_wasi_sync_source'],
+        ];
+
+        foreach ($metaPairs as [$idKey, $sourceKey]) {
+            $syncId = trim((string) get_post_meta($postId, $idKey, true));
+            $syncSource = trim((string) get_post_meta($postId, $sourceKey, true));
+
+            if ($syncId !== '' || $syncSource !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
