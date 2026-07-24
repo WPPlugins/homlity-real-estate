@@ -217,22 +217,13 @@ class PropertyAgentWidget extends BasePropertyWidget
             'separator' => 'before',
         ]);
         $this->add_responsive_control('photo_size', [
-            'label'      => __('Tamaño', 'homlity-real-estate'),
+            'label'      => __('Tamaño cuadrado', 'homlity-real-estate'),
             'type'       => Controls_Manager::SLIDER,
             'size_units' => ['px'],
             'range'      => ['px' => ['min' => 32, 'max' => 200]],
             'default'    => ['unit' => 'px', 'size' => 96],
             'selectors'  => [
                 '{{WRAPPER}} .property-agent-block__avatar img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
-            ],
-        ]);
-        $this->add_responsive_control('photo_width_percent', [
-            'label'      => __('Ancho (%)', 'homlity-real-estate'),
-            'type'       => Controls_Manager::SLIDER,
-            'size_units' => ['%'],
-            'range'      => ['%' => ['min' => 10, 'max' => 100]],
-            'selectors'  => [
-                '{{WRAPPER}} .property-agent-block__avatar img' => 'width: {{SIZE}}{{UNIT}}; height: auto;',
             ],
         ]);
         $this->add_responsive_control('photo_align', [

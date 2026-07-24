@@ -690,7 +690,7 @@ trait PropertyCardStylesTrait
                 'space-between' => ['title' => __('Separado', 'homlity-real-estate'),  'icon' => 'eicon-justify-space-between-h'],
             ],
             'default'   => 'center',
-            'selectors' => ['{{WRAPPER}} .property-card__whatsapp' => 'display:flex; align-items:center; justify-content: {{VALUE}};'],
+            'selectors' => ['{{WRAPPER}} .property-card__whatsapp' => 'display:flex; justify-content: {{VALUE}};'],
         ]);
         $this->add_control('card_whatsapp_align_items', [
             'label'     => __('Alineación vertical', 'homlity-real-estate'),
@@ -701,7 +701,7 @@ trait PropertyCardStylesTrait
                 'flex-end'   => ['title' => __('Abajo', 'homlity-real-estate'),   'icon' => 'eicon-v-align-bottom'],
             ],
             'default'   => 'center',
-            'selectors' => ['{{WRAPPER}} .property-card__whatsapp' => 'display:flex; align-items: {{VALUE}};'],
+            'selectors' => ['{{WRAPPER}} .property-card__whatsapp' => 'align-items: {{VALUE}};'],
         ]);
         $this->add_control('card_whatsapp_gap', [
             'label'      => __('Espacio ícono/texto', 'homlity-real-estate'),

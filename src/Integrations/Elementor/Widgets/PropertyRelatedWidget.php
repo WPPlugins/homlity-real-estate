@@ -6,6 +6,7 @@
 namespace Homlity\PluginInmobiliario\Integrations\Elementor\Widgets;
 
 use Homlity\PluginInmobiliario\Services\TemplateService;
+use Homlity\PluginInmobiliario\Listing\ListingConfig;
 use Elementor\Controls_Manager;
 
 if (!defined('ABSPATH')) {
@@ -14,6 +15,8 @@ if (!defined('ABSPATH')) {
 
 class PropertyRelatedWidget extends BasePropertyWidget
 {
+    use PropertyCardStylesTrait;
+
     public function get_name(): string
     {
         return 'property_related';
@@ -62,16 +65,21 @@ class PropertyRelatedWidget extends BasePropertyWidget
         );
 
         $this->end_controls_section();
+
+        $this->registerCardContentControls();
+        $this->registerCardStyleControls();
     }
 
     protected function render(): void
     {
         $settings = $this->get_settings_for_display();
+        $config = ListingConfig::fromElementor($settings);
 
         TemplateService::includeComponent('property-related.php', [
             'post_id'       => $this->current_property_id(),
             'posts_per_page' => (int) ($settings['posts_per_page'] ?? 3),
             'columns'       => (int) ($settings['columns'] ?? 3),
+            'card_options'  => $config->cardOptions(),
         ]);
     }
 }

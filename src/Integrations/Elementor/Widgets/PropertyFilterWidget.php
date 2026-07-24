@@ -226,7 +226,7 @@ class PropertyFilterWidget extends Widget_Base
                 ],
             ],
             'selectors' => [
-                '{{WRAPPER}} .property-filter-widget .property-listing__filters-row' => 'display:flex;flex-wrap:wrap;align-items:flex-end;',
+                '{{WRAPPER}} .property-filter-widget .property-listing__filters-row' => '{{VALUE}}',
             ],
             'selectors_dictionary' => [
                 'horizontal' => 'display:flex;flex-wrap:wrap;align-items:flex-end;',
@@ -241,7 +241,7 @@ class PropertyFilterWidget extends Widget_Base
                 'form_layout' => 'vertical',
             ],
             'selectors' => [
-                '{{WRAPPER}} .property-filter-widget .property-listing__filters-row' => 'flex-direction:column;align-items:stretch;',
+                '{{WRAPPER}} .property-filter-widget .property-listing__filters-row' => 'flex-direction:column;',
                 '{{WRAPPER}} .property-filter-widget .property-listing__filter-group' => 'min-width:100%;flex:1 1 100%;',
                 '{{WRAPPER}} .property-filter-widget .property-listing__filter-actions' => 'align-items:stretch;justify-content:flex-start;',
                 '{{WRAPPER}} .property-filter-widget .property-listing__btn' => 'width:100%;',
