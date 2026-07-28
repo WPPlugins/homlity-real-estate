@@ -15,6 +15,8 @@ if (!defined('ABSPATH')) {
 
 class PropertyContentWidget extends BasePropertyWidget
 {
+    use PropertyAudioPlayerControlsTrait;
+
     public function get_name(): string
     {
         return 'property_content';
@@ -321,32 +323,12 @@ class PropertyContentWidget extends BasePropertyWidget
     protected function render(): void
     {
         $settings = $this->get_settings_for_display();
+        $audioArgs = $this->audioPlayerTemplateArgs($settings);
+        $this->enqueueAudioPlayerAssets((bool) $audioArgs['show_audio_player']);
 
-        $showAudio = ($settings['show_audio_player'] ?? 'no') === 'yes';
-        if ($showAudio) {
-            wp_enqueue_script(
-                'homlity-real-estate-property-content-audio',
-                HOMLITY_PLUGIN_URL . 'assets/js/property-content-audio.js',
-                [],
-                HOMLITY_PLUGIN_VERSION,
-                true
-            );
-            wp_enqueue_style(
-                'homlity-real-estate-property-content-audio',
-                HOMLITY_PLUGIN_URL . 'assets/css/property-content-audio.css',
-                [],
-                HOMLITY_PLUGIN_VERSION
-            );
-        }
-
-        TemplateService::includeComponent('property-content.php', [
-            'post_id'              => $this->current_property_id(),
-            'content_tag'          => $settings['content_tag'] ?? 'div',
-            'show_audio_player'    => $showAudio,
-            'audio_player_heading' => (string) ($settings['audio_player_heading'] ?? __('Escucha', 'homlity-real-estate')),
-            'audio_player_label'   => (string) ($settings['audio_player_label'] ?? __('este inmueble', 'homlity-real-estate')),
-            'audio_default_rate'   => (float) ($settings['audio_default_rate'] ?? 1),
-            'audio_voice'          => (string) ($settings['audio_voice'] ?? 'auto'),
-        ]);
+        TemplateService::includeComponent('property-content.php', array_merge([
+            'post_id' => $this->current_property_id(),
+            'content_tag' => $settings['content_tag'] ?? 'div',
+        ], $audioArgs));
     }
 }
