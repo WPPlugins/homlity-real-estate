@@ -34,6 +34,7 @@ class TemplateService implements ServiceInterface
     public function registerShortcodes(): void
     {
         add_shortcode('homlity_agent_profile', [$this, 'renderAgentProfileShortcode']);
+        add_shortcode('homlity_technical_sheet', [$this, 'renderTechnicalSheetShortcode']);
         add_shortcode('homlity_property_detail', [$this, 'renderPropertyDetailShortcode']);
     }
 
@@ -41,6 +42,19 @@ class TemplateService implements ServiceInterface
     {
         ob_start();
         self::includeComponent('agent-profile-content.php');
+        return (string) ob_get_clean();
+    }
+
+    public function renderTechnicalSheetShortcode(array $atts = []): string
+    {
+        $candidate = isset($atts['id']) ? absint($atts['id']) : 0;
+        $postId = TechnicalSheetService::resolvePropertyId($candidate);
+        if ($postId <= 0) {
+            return '';
+        }
+
+        ob_start();
+        self::includeComponent('property-technical-sheet.php', ['post_id' => $postId]);
         return (string) ob_get_clean();
     }
 
@@ -76,57 +90,97 @@ class TemplateService implements ServiceInterface
             return;
         }
 
-        if (!is_singular(PropertyPostType::POST_TYPE)) {
+        if (!TechnicalSheetService::isSheetRequest()) {
             return;
         }
 
-        $sheetFlag = isset($_GET['homlity_sheet'])
-            ? sanitize_key(wp_unslash((string) $_GET['homlity_sheet']))
-            : sanitize_key((string) get_query_var('homlity_sheet', ''));
-        if ($sheetFlag !== '1') {
+        $forceDownload = (isset($_GET['download']) ? sanitize_key(wp_unslash((string) $_GET['download'])) : '') === '1';
+
+        // On the builder route the HTML page *is* the deliverable, so only an
+        // explicit ?download=1 streams a PDF. The legacy URL keeps its previous
+        // behaviour of rendering the PDF inline whenever Dompdf is installed.
+        if (TechnicalSheetService::isRouteRequest() && !$forceDownload) {
             return;
         }
 
+        $postId = TechnicalSheetService::currentPropertyId();
+        $pdf = self::technicalSheetPdf($postId);
+        if ($pdf === '') {
+            return;
+        }
+
+        if ($forceDownload) {
+            PropertyTechnicalSheetDownloadTrackingService::trackDownload($postId);
+        }
+
+        $filename = self::technicalSheetPdfFilename($postId);
+
+        nocache_headers();
+        header('Content-Type: application/pdf');
+        header('Content-Length: ' . strlen($pdf));
+        header(sprintf(
+            '%s; filename="%s"',
+            $forceDownload ? 'Content-Disposition: attachment' : 'Content-Disposition: inline',
+            $filename
+        ));
+
+        echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        exit;
+    }
+
+    /**
+     * La ficha técnica de un inmueble, en bytes de PDF.
+     *
+     * Está separado de maybeRenderTechnicalSheetPdf() para poder comprobarlo:
+     * el método de la petición termina en `exit`, así que mientras el armado
+     * vivía dentro no había forma de mirar lo que salía. Devuelve cadena vacía
+     * —y no un PDF roto— cuando no hay nada que componer.
+     */
+    public static function technicalSheetPdf(int $postId, array $settings = []): string
+    {
         if (!class_exists('\Dompdf\Dompdf')) {
-            return;
+            return '';
+        }
+        if ($postId <= 0 || get_post_type($postId) !== PropertyPostType::POST_TYPE) {
+            return '';
         }
 
-        $postId = (int) get_queried_object_id();
-        if ($postId <= 0) {
-            return;
-        }
-
-        $cssFile = HOMLITY_PLUGIN_PATH . 'assets/css/front-components.css';
+        // Solo la hoja del PDF: la ficha de pantalla y la del archivo son dos
+        // plantillas distintas, y arrastrar aquí front-components.css metía
+        // reglas de rejilla y de responsive que Dompdf no implementa.
+        $cssFile = HOMLITY_PLUGIN_PATH . 'assets/css/technical-sheet-pdf.css';
         $css = file_exists($cssFile) ? (string) file_get_contents($cssFile) : '';
-        $css .= '
-            @page { margin: 18px; }
-            body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; color: #111827; }
-            .homlity-tech-sheet { max-width: none !important; padding: 0 !important; }
-            .homlity-tech-sheet__actions { display: none !important; }
-            .homlity-tech-sheet__card { page-break-inside: avoid; }
-            .homlity-tech-sheet__gallery { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-        ';
 
         ob_start();
-        self::includeComponent('property-technical-sheet.php', ['post_id' => $postId]);
+        self::includeComponent('property-technical-sheet-pdf.php', [
+            'post_id' => $postId,
+            'settings' => $settings,
+        ]);
         $content = (string) ob_get_clean();
 
-        $html = '<!doctype html><html><head><meta charset="utf-8"><style>' . $css . '</style></head><body>' . $content . '</body></html>';
+        $html = '<!doctype html><html><head><meta charset="utf-8"><style>' . $css
+            . '</style></head><body>' . $content . '</body></html>';
 
         $options = new \Dompdf\Options();
+        // Las fotos del inmueble viven en la biblioteca de medios, que para
+        // Dompdf es remota aunque sea el mismo sitio.
         $options->set('isRemoteEnabled', true);
         $options->set('isHtml5ParserEnabled', true);
+
         $dompdf = new \Dompdf\Dompdf($options);
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
-        $filename = sanitize_title(get_the_title($postId)) ?: 'ficha-tecnica';
-        $forceDownload = (isset($_GET['download']) ? sanitize_key(wp_unslash((string) $_GET['download'])) : '') === '1';
-        if ($forceDownload) {
-            PropertyTechnicalSheetDownloadTrackingService::trackDownload($postId);
-        }
-        $dompdf->stream($filename . '.pdf', ['Attachment' => $forceDownload]);
-        exit;
+
+        return (string) $dompdf->output();
+    }
+
+    /** Nombre del archivo que se descarga, derivado del nombre del inmueble. */
+    public static function technicalSheetPdfFilename(int $postId): string
+    {
+        $slug = sanitize_title((string) get_the_title($postId));
+
+        return ($slug !== '' ? $slug : 'ficha-tecnica') . '.pdf';
     }
 
     public function registerQueryVars(array $vars): array
@@ -151,6 +205,7 @@ class TemplateService implements ServiceInterface
         $vars[] = 'date_to';
         $vars[] = 'homlity_property_archive';
         $vars[] = 'homlity_sheet';
+        $vars[] = TechnicalSheetService::QUERY_VAR;
         return $vars;
     }
 
@@ -266,7 +321,7 @@ class TemplateService implements ServiceInterface
             return;
         }
 
-        $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $method = strtoupper(sanitize_key(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))));
         if ($method !== 'GET' && $method !== 'HEAD') {
             return;
         }
@@ -324,11 +379,36 @@ class TemplateService implements ServiceInterface
     {
         $archivePageId = (int) get_option('homlity_plugin_archive_page_id', 0);
 
+        // Legacy advisor profile route. The public URL is now the advisor's
+        // own /author/{nicename}/; these rules stay registered so the old
+        // links resolve far enough for AgentProfileService to 301 them there.
+        $agentPageId = AgentProfileService::pageId();
+        $agentTarget = $agentPageId > 0 ? 'page_id=' . $agentPageId . '&' : '';
+
         add_rewrite_rule(
-            '^property-agent/([^/]+)/?$',
-            'index.php?property_agent=$matches[1]',
+            '^' . AgentProfileService::ROUTE_BASE . '/([^/]+)/page/([0-9]{1,})/?$',
+            'index.php?' . $agentTarget . 'property_agent=$matches[1]&paged=$matches[2]',
             'top'
         );
+
+        add_rewrite_rule(
+            '^' . AgentProfileService::ROUTE_BASE . '/([^/]+)/?$',
+            'index.php?' . $agentTarget . 'property_agent=$matches[1]',
+            'top'
+        );
+
+        // Technical sheet. Same idea as the advisor profile: when a page is
+        // configured the request resolves to it, so the builder renders the
+        // sheet natively and its spacing/colour controls apply, while
+        // `homlity_sheet_property` keeps the property of the request available.
+        $sheetPageId = TechnicalSheetService::pageId();
+        if ($sheetPageId > 0) {
+            add_rewrite_rule(
+                '^' . TechnicalSheetService::ROUTE_BASE . '/([^/]+)/?$',
+                'index.php?page_id=' . $sheetPageId . '&' . TechnicalSheetService::QUERY_VAR . '=$matches[1]',
+                'top'
+            );
+        }
 
         add_rewrite_rule(
             '^properties/([^/]+)/?$',
@@ -546,15 +626,25 @@ class TemplateService implements ServiceInterface
             }
 
             if ($order === 'price_desc' || $order === 'price_asc') {
-                $query->set('meta_key', '_property_price_sale');
-                $query->set('orderby', 'meta_value_num');
-                $query->set('order', $order === 'price_asc' ? 'ASC' : 'DESC');
+                // El archivo tenía el mismo fallo que el listado: ordenaba
+                // todo por el precio de venta, y los arriendos lo tienen en 0.
+                // PropertySearchService::applyPriceOrder() resuelve el precio
+                // de cada inmueble en SQL.
+                $query->set(PropertySearchService::PRICE_ORDER_QUERY_VAR, $order === 'price_asc' ? 'ASC' : 'DESC');
+                // Base neutra: el filtro sustituye el ORDER BY entero.
+                $query->set('orderby', ['date' => 'DESC', 'ID' => 'DESC']);
+                $query->set('order', 'DESC');
             } elseif ($order === 'modified_desc' || $order === 'modified_asc') {
-                $query->set('orderby', 'modified');
-                $query->set('order', $order === 'modified_asc' ? 'ASC' : 'DESC');
+                $direction = $order === 'modified_asc' ? 'ASC' : 'DESC';
+                // El ID desempata: la sincronización toca los inmuebles por
+                // lotes y decenas comparten el mismo segundo, así que sin esto
+                // el orden dentro de cada lote lo decide MySQL.
+                $query->set('orderby', ['modified' => $direction, 'ID' => 'DESC']);
+                $query->set('order', $direction);
             } else {
-                $query->set('orderby', 'date');
-                $query->set('order', $order === 'created_asc' ? 'ASC' : 'DESC');
+                $direction = $order === 'created_asc' ? 'ASC' : 'DESC';
+                $query->set('orderby', ['date' => $direction, 'ID' => 'DESC']);
+                $query->set('order', $direction);
             }
         }
     }
@@ -565,13 +655,31 @@ class TemplateService implements ServiceInterface
             return $template;
         }
 
-        if (get_query_var('property_agent')) {
+        if (AgentProfileService::isAgentProfileRequest()) {
+            // A builder-driven page renders itself; overriding the template
+            // here would strip the theme/builder layout around the widgets.
+            // Only reachable on the legacy route, which rewrites to the page —
+            // an author archive is never `is_page()`, so it falls through to
+            // property-agent.php, which inlines that same builder layout.
+            if (AgentProfileService::pageUsesBuilder() && is_page(AgentProfileService::pageId())) {
+                return $template;
+            }
+
             return self::locateTemplate('property-agent.php', $template);
         }
 
+        if (TechnicalSheetService::isRouteRequest()) {
+            // A builder-driven page renders itself; overriding the template
+            // here would strip the theme/builder layout around the widget.
+            if (TechnicalSheetService::pageUsesBuilder() && is_page(TechnicalSheetService::pageId())) {
+                return $template;
+            }
+
+            return self::locateTemplate('property-technical-sheet.php', $template);
+        }
+
         if (is_singular(PropertyPostType::POST_TYPE)) {
-            if ((isset($_GET['homlity_sheet']) ? sanitize_key(wp_unslash((string) $_GET['homlity_sheet'])) : '') === '1'
-                || sanitize_key((string) get_query_var('homlity_sheet', '')) === '1') {
+            if (TechnicalSheetService::isLegacyRequest()) {
                 return self::locateTemplate('property-technical-sheet.php', $template);
             }
             return self::locateTemplate('single-property.php', $template);
@@ -630,7 +738,7 @@ class TemplateService implements ServiceInterface
 
     public function enqueuePublicAssets(): void
     {
-        if (!$this->shouldEnqueuePublicAssets()) {
+        if (!$this->ownsCurrentRequest()) {
             return;
         }
 
@@ -912,7 +1020,15 @@ class TemplateService implements ServiceInterface
         include $path;
     }
 
-    private function shouldEnqueuePublicAssets(): bool
+    /**
+     * Whether the plugin is responsible for how this request looks, and must
+     * therefore load its front stylesheet.
+     *
+     * Divi and WPBakery enqueue it for the whole site from their integration
+     * services; under Elementor this is the only thing that loads it outside a
+     * widget's own get_style_depends().
+     */
+    public function ownsCurrentRequest(): bool
     {
         if (is_singular(PropertyPostType::POST_TYPE) || is_post_type_archive(PropertyPostType::POST_TYPE) || $this->isArchivePage) {
             return true;
@@ -923,7 +1039,11 @@ class TemplateService implements ServiceInterface
             return true;
         }
 
-        if (get_query_var('property_agent')) {
+        // Both advisor-profile URLs and the technical sheet. Asking the
+        // services beats matching a query var: the profile moved to
+        // /author/{asesor}/, where the legacy `property_agent` var is empty and
+        // the page would have rendered without a stylesheet.
+        if (AgentProfileService::isAgentProfileRequest() || TechnicalSheetService::isSheetRequest()) {
             return true;
         }
 

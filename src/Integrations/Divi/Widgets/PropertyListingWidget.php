@@ -15,6 +15,7 @@ use Homlity\PluginInmobiliario\Integrations\Divi\Compatibility\Group_Control_Typ
 use Homlity\PluginInmobiliario\Integrations\Divi\Compatibility\Widget_Base;
 use Homlity\PluginInmobiliario\Listing\ListingConfig;
 use Homlity\PluginInmobiliario\Listing\ListingRenderer;
+use Homlity\PluginInmobiliario\Services\AgentProfileService;
 use Homlity\PluginInmobiliario\Services\PropertyTaxonomies;
 use Homlity\PluginInmobiliario\Services\LocalityPostType;
 
@@ -104,6 +105,7 @@ class PropertyListingWidget extends Widget_Base
                 'custom'          => __('Filtros configurados en el widget', 'homlity-real-estate'),
                 'current'         => __('Consulta actual (archivo, categoría, etiqueta, búsqueda)', 'homlity-real-estate'),
                 'related_current' => __('Inmuebles relacionados al inmueble de la página', 'homlity-real-estate'),
+                'related_agent'   => __('Inmuebles del asesor de la página', 'homlity-real-estate'),
             ],
             'default' => 'custom',
         ]);
@@ -241,6 +243,33 @@ class PropertyListingWidget extends Widget_Base
             'options'   => $this->getTermsOptions(PropertyTaxonomies::TAXONOMY_NEARBY),
             'default'   => '',
             'condition' => ['query_mode' => 'custom'],
+        ]);
+
+        $this->add_control('use_current_agent', [
+            'label'       => __('Inmuebles del asesor de la página', 'homlity-real-estate'),
+            'type'        => Controls_Manager::SWITCHER,
+            'default'     => '',
+            'description' => __('En la página del asesor, /author/{asesor}/, muestra únicamente los inmuebles de ese asesor.', 'homlity-real-estate'),
+            'condition'   => ['query_mode' => 'custom'],
+        ]);
+
+        $this->add_control('preset_agent', [
+            'label'       => __('Fijar asesor', 'homlity-real-estate'),
+            'type'        => Controls_Manager::SELECT,
+            'options'     => AgentProfileService::agentChoices(),
+            'default'     => '',
+            'description' => __('Tiene prioridad sobre el asesor de la página.', 'homlity-real-estate'),
+            'condition'   => ['query_mode' => 'custom'],
+        ]);
+
+        // ── Opciones del asesor de la página (solo visible en modo related_agent) ──
+        $this->add_control('related_agent_id', [
+            'label'       => __('Asesor de referencia', 'homlity-real-estate'),
+            'type'        => Controls_Manager::SELECT,
+            'options'     => AgentProfileService::agentChoices(),
+            'default'     => '',
+            'condition'   => ['query_mode' => 'related_agent'],
+            'description' => __('Vacío: toma el asesor de la página que se está viendo, /author/{asesor}/. Elige uno para fijarlo o previsualizarlo en el editor.', 'homlity-real-estate'),
         ]);
 
         // ── Opciones de inmuebles relacionados (solo visible en modo related_current) ──

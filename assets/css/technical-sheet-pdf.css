@@ -1,0 +1,340 @@
+/* ── Ficha técnica en PDF ───────────────────────────────────────────────────
+   Port a Dompdf del diseño de la ficha del sistema
+   (resources/views/mails/sistema/layouts/{styles-tabla,appPdf}.blade.php).
+
+   El original lo compone Html2Pdf, que es TCPDF por dentro; aquí compone
+   Dompdf. Lo que cambia, y por qué:
+
+     `<page_header>` / `<page_footer>`   →  cajas en `position: fixed`, que
+        Dompdf repinta en cada página. El hueco lo reserva el margen de @page.
+     `box-sizing: border-box`            →  Dompdf no lo aplica. Por eso la
+        retícula va en tablas y no en cajas sueltas: el algoritmo de tabla sí
+        reparte bien el ancho con bordes y padding de por medio, y los
+        porcentajes de columna salen exactos.
+     `object-fit: cover`                 →  no existe. Las fotos llevan alto
+        fijo y se recortan con `overflow: hidden` en la celda.
+     iconos PNG en base64                →  SVG en data URI, que Dompdf dibuja
+        como vectores y admite el color de la marca.
+
+   Retícula (Dompdf resuelve el px a 96 dpi: 1 px = 0,75 pt)
+
+     A4 vertical ..................................... 793 px
+     − márgenes laterales de página .................. 2 × 24 px
+     = ancho de contenido ............................ 745 px
+
+   El color sale de SEO & GEO → Marca visual y la plantilla lo escribe en el
+   atributo `style` de cada elemento que lo necesita: Dompdf no resuelve
+   `var()`, así que no sirve declararlo una vez. Lo que hay en esta hoja son
+   los valores de reserva, para cuando no hay nada configurado. */
+
+@page {
+    /* Arriba cabe la cabecera fija, abajo la banda del pie. Los 190 px no son
+       a ojo: es lo que mide la cabecera con asesor —logo, contacto y foto—,
+       más un poco de aire. Si se queda corto la cabecera se pinta encima de la
+       primera tarjeta, porque una caja fija no ocupa sitio en el flujo. */
+    margin: 190px 24px 64px;
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: DejaVu Sans, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    margin: 0;
+    padding: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    height: auto;
+    max-width: 100%;
+}
+
+table {
+    border-collapse: collapse;
+    /* Sin esto Dompdf reparte según el contenido y una descripción larga se
+       come la columna de al lado. */
+    table-layout: fixed;
+    width: 100%;
+}
+
+td,
+th {
+    padding: 0;
+    vertical-align: top;
+    word-wrap: break-word;
+}
+
+/* ── Cabecera y pie repetidos ───────────────────────────────────────────── */
+/* `position: fixed` es lo que hace que Dompdf los repinte en todas las
+   páginas. Los desplazamientos son negativos porque el origen es la caja de
+   contenido, ya descontado el margen de @page. */
+
+.sheet-header {
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: -182px;
+}
+
+.sheet-footer {
+    bottom: -52px;
+    left: 0;
+    position: fixed;
+    right: 0;
+}
+
+.sheet-footer__bar {
+    background: #000000;
+    color: #ffffff;
+    font-size: 10px;
+    padding: 6px 10px;
+    text-align: center;
+}
+
+/* El logo entra por su lado mayor y el otro lo sigue: Dompdf respeta los dos
+   topes a la vez y mantiene la proporción, así que un logo apaisado sale a
+   150 de ancho y uno vertical a 56 de alto sin deformarse ni desbordar. */
+.sheet-header__logo {
+    max-height: 56px;
+    max-width: 150px;
+}
+
+/* Centrado contra el bloque de contacto, que ocupa más alto. */
+.sheet-header__brand {
+    vertical-align: middle;
+}
+
+/* La foto del asesor, recortada en redondo.
+
+   El marco es lo que sostiene la maqueta: fija el alto pase lo que pase con la
+   foto. Sin él, una foto vertical se dibuja más alta que ancha, la cabecera
+   crece y se come la primera tarjeta, porque el hueco que reserva @page está
+   calculado para un alto concreto. El `overflow` recorta, y con el radio a la
+   mitad del lado Dompdf recorta en círculo de verdad.
+
+   El fondo gris se ve cuando la foto no cubre del todo: mejor un disco liso
+   que una esquina en blanco. */
+.sheet-header__portrait {
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 38px;
+    height: 76px;
+    overflow: hidden;
+    width: 76px;
+}
+
+.sheet-header__portrait-img--wide {
+    display: block;
+    width: 100%;
+}
+
+.sheet-header__portrait-img--tall {
+    display: block;
+    height: 76px;
+}
+
+.sheet-header__contact {
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.sheet-header__contact a {
+    color: #374151;
+    display: block;
+    margin-top: 3px;
+}
+
+/* ── Tarjetas de sección ────────────────────────────────────────────────── */
+
+.section-card {
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    margin: 0 0 10px;
+    padding: 12px;
+}
+
+/* Solo en los bloques cortos: partir una descripción larga por la mitad de
+   una página es correcto, dejar media tarjeta de cifras huérfana no. */
+.no-break {
+    page-break-inside: avoid;
+}
+
+.section-heading {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.15;
+    margin: 0;
+}
+
+.section-label {
+    color: #6b7280;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.section-value {
+    color: #111827;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.section-table td {
+    padding-bottom: 8px;
+    padding-right: 10px;
+}
+
+/* ── Cifras ─────────────────────────────────────────────────────────────── */
+
+/* El 33,33 % documenta la intención más que forzarla: Dompdf normaliza los
+   porcentajes de columna, así que tres celdas en una fila salen a un tercio
+   aunque pidan la mitad. Lo que reparte es haber puesto tres. */
+.stat-cell {
+    padding: 4px;
+    width: 33.33%;
+}
+
+.stat-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.stat-label {
+    color: #6b7280;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+/* ── Características ────────────────────────────────────────────────────── */
+
+.feature-cell {
+    padding: 4px;
+    width: 33.33%;
+}
+
+.feature-chip {
+    background: #f3f3f3;
+    border-radius: 10px;
+    font-size: 11px;
+    padding: 6px 8px;
+}
+
+.feature-chip img {
+    margin-right: 4px;
+    vertical-align: middle;
+    width: 11px;
+}
+
+/* ── Catálogo multimedia ────────────────────────────────────────────────── */
+
+.photo-cell {
+    padding: 4px;
+    width: 33.33%;
+}
+
+/* El recorte lo hace la celda: Dompdf no implementa `object-fit`, así que la
+   foto se estira al ancho y lo que sobra por abajo se esconde. */
+.photo-frame {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    height: 150px;
+    overflow: hidden;
+}
+
+.photo-frame img {
+    display: block;
+    width: 100%;
+}
+
+.media-links {
+    font-size: 11px;
+}
+
+.media-links td {
+    padding-right: 10px;
+    width: 33.33%;
+}
+
+.media-links ul {
+    margin: 4px 0 0;
+    padding-left: 14px;
+}
+
+/* ── Llamadas a la acción ───────────────────────────────────────────────── */
+
+.cta-cell {
+    padding: 4px;
+    width: 33.33%;
+}
+
+.cta-btn {
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 6px;
+    padding: 10px 12px;
+    text-align: center;
+}
+
+.cta-btn img {
+    margin-right: 5px;
+    vertical-align: middle;
+    width: 11px;
+}
+
+/* ── Cierre ─────────────────────────────────────────────────────────────── */
+
+.legal-note {
+    color: #6b7280;
+    font-size: 10px;
+    margin: 8px 0 0;
+    text-align: center;
+}
+
+.text-center { text-align: center; }
+.text-justify { text-align: justify; }
+.c-gray { color: #6b7280; }
+.color-subtitle { color: #475569; }
+.font-11 { font-size: 11px; }
+.margin-0 { margin: 0; }
+.margin-top-4 { margin-top: 4px; }
+.margin-top-6 { margin-top: 6px; }
+
+.description p {
+    margin: 0 0 6px;
+    text-align: justify;
+}
+
+/* Una URL larga sin espacios no tiene por dónde partirse y desborda la celda;
+   `break-word` es lo que Dompdf entiende para trocearla. */
+.break-all {
+    word-wrap: break-word;
+}

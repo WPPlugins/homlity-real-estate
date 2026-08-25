@@ -1,10 +1,19 @@
 <?php
+// Los nombres de hook de este archivo salen de constantes de Homlity\Developer\Support\Hooks
+// (o los recibe el método como argumento ya prefijado). Todas valen 'homlity/...',
+// pero el sniff sólo sabe leer literales y las marca como dinámicas.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 /**
  * Main plugin bootstrap.
  */
 
 namespace Homlity\PluginInmobiliario\Core;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+use Homlity\Developer\Support\Hooks;
 use Homlity\PluginInmobiliario\Core\Contracts\ServiceInterface;
 use Homlity\PluginInmobiliario\ErrorReporting\ErrorReporterService;
 use Homlity\PluginInmobiliario\Homologation\HomologationAdminPage;
@@ -17,6 +26,8 @@ use Homlity\PluginInmobiliario\Integrations\WPBakery\WPBakeryIntegrationService;
 use Homlity\PluginInmobiliario\Services\Ai\LlmsFullAdminService;
 use Homlity\PluginInmobiliario\Services\Ai\LlmsFullService;
 use Homlity\PluginInmobiliario\Services\AdminBarService;
+use Homlity\PluginInmobiliario\Services\AgentProfileService;
+use Homlity\PluginInmobiliario\Services\TechnicalSheetService;
 use Homlity\PluginInmobiliario\Services\AdminMenuService;
 use Homlity\PluginInmobiliario\Services\CapabilityService;
 use Homlity\PluginInmobiliario\Services\CrmIntegrationService;
@@ -67,6 +78,11 @@ class PluginBootstrap
     public function init(): void
     {
         $this->services = [
+            // Public Developer API: lifecycle hooks and the extension registry.
+            // First in the list so `homlity/loaded` is the only public signal
+            // that the core finished booting, never a partially-wired one.
+            new DeveloperApiService(),
+
             // Core WordPress services
             new ErrorReporterService(),
             new I18nService(),
@@ -94,6 +110,8 @@ class PluginBootstrap
             new CrmIntegrationService(),
             new CrmAdminService(),
             new TemplateService(),
+            new AgentProfileService(),
+            new TechnicalSheetService(),
             new PropertySearchService(),
 
             // Homologation: canonical data mapping across all CRM integrations
@@ -143,5 +161,16 @@ class PluginBootstrap
         foreach ($this->services as $service) {
             $service->register();
         }
+
+        /**
+         * Fires once the Homlity core has registered every one of its services.
+         *
+         * Runs on `plugins_loaded` priority 20. Post types, taxonomies and
+         * rewrite rules are *not* registered yet — they land on `init`. Use
+         * `homlity/initialized` when you need to query properties.
+         *
+         * @since 2.8.0
+         */
+        do_action(Hooks::LOADED);
     }
 }

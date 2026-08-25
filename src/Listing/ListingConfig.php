@@ -37,7 +37,7 @@ class ListingConfig
         'columns'                => 3,
         'posts_per_page'         => 12,
         'orderby'                => 'date',   // 'date'|'price_asc'|'price_desc'|'title'
-        'query_mode'             => 'custom', // 'custom' | 'current' | 'related_current'
+        'query_mode'             => 'custom', // 'custom' | 'current' | 'related_current' | 'related_agent'
         'featured_only'          => false,
         'search_keyword'         => '',
         'preset_category'        => 0,
@@ -53,6 +53,8 @@ class ListingConfig
         'preset_locality'        => 0,
         'preset_neighborhood'    => 0,
         'preset_nearby'          => 0,
+        'preset_agent'           => 0,     // filter by advisor (user id)
+        'use_current_agent'      => false, // take the advisor from the profile page being viewed
         'geo_latitude'           => '',
         'geo_longitude'          => '',
         'geo_radius_km'          => 0,
@@ -99,6 +101,7 @@ class ListingConfig
 
         // ── Related-properties mode ───────────────────────────────────────────
         'related_property_id'    => 0,       // 0 = auto-detect from current post
+        'related_agent_id'       => 0,       // 0 = take the advisor of the request
         'related_taxonomies'     => [],      // empty = all allowed taxonomies
         'related_strategy'       => 'any',   // 'any' | 'all' | 'tags_first'
         'related_fallback'       => 'recent', // 'recent' | 'same_city' | 'hide' | 'empty'
@@ -174,6 +177,8 @@ class ListingConfig
             'preset_locality'       => absint($settings['preset_locality'] ?? 0),
             'preset_neighborhood'   => absint($settings['preset_neighborhood'] ?? 0),
             'preset_nearby'         => absint($settings['preset_nearby'] ?? 0),
+            'preset_agent'          => absint($settings['preset_agent'] ?? 0),
+            'use_current_agent'     => !empty($settings['use_current_agent']),
             'geo_latitude'          => sanitize_text_field($settings['geo_latitude'] ?? ''),
             'geo_longitude'         => sanitize_text_field($settings['geo_longitude'] ?? ''),
             'geo_radius_km'         => max(0, (float) ($settings['geo_radius_km'] ?? 0)),
@@ -221,6 +226,7 @@ class ListingConfig
             'card_link_new_tab'      => !empty($settings['card_link_new_tab']),
             // Related-properties mode
             'related_property_id'   => absint($settings['related_property_id'] ?? 0),
+            'related_agent_id'      => absint($settings['related_agent_id'] ?? 0),
             'related_taxonomies'    => array_values(array_filter(array_map('sanitize_key', (array) ($settings['related_taxonomies'] ?? [])))),
             'related_strategy'      => self::sanitizeRelatedStrategy($settings['related_strategy'] ?? 'any'),
             'related_fallback'      => self::sanitizeRelatedFallback($settings['related_fallback'] ?? 'recent'),
@@ -291,6 +297,8 @@ class ListingConfig
             'preset_locality'       => absint($atts['locality'] ?? 0),
             'preset_neighborhood'   => absint($atts['neighborhood'] ?? 0),
             'preset_nearby'         => absint($atts['nearby'] ?? 0),
+            'preset_agent'          => absint($atts['agent'] ?? 0),
+            'use_current_agent'     => $bool($atts['current_agent'] ?? null, false),
             'geo_latitude'          => sanitize_text_field($atts['lat'] ?? ''),
             'geo_longitude'         => sanitize_text_field($atts['lng'] ?? ''),
             'geo_radius_km'         => max(0, (float) ($atts['radius_km'] ?? 0)),
@@ -418,6 +426,8 @@ class ListingConfig
     public function presetLocality(): int  { return (int)    $this->data['preset_locality']; }
     public function presetNeighborhood(): int { return (int) $this->data['preset_neighborhood']; }
     public function presetNearby(): int    { return (int)    $this->data['preset_nearby']; }
+    public function presetAgent(): int     { return (int)    $this->data['preset_agent']; }
+    public function useCurrentAgent(): bool { return (bool)  $this->data['use_current_agent']; }
     public function geoLatitude(): string  { return (string) $this->data['geo_latitude']; }
     public function geoLongitude(): string { return (string) $this->data['geo_longitude']; }
     public function geoRadiusKm(): float   { return (float)  $this->data['geo_radius_km']; }
@@ -430,6 +440,7 @@ class ListingConfig
 
     // Related-properties getters
     public function relatedPropertyId(): int      { return (int)    $this->data['related_property_id']; }
+    public function relatedAgentId(): int         { return (int)    $this->data['related_agent_id']; }
     public function relatedTaxonomies(): array    { return (array)  $this->data['related_taxonomies']; }
     public function relatedStrategy(): string     { return (string) $this->data['related_strategy']; }
     public function relatedFallback(): string     { return (string) $this->data['related_fallback']; }
@@ -497,6 +508,8 @@ class ListingConfig
             'preset_locality'  => $this->presetLocality(),
             'preset_neighborhood' => $this->presetNeighborhood(),
             'preset_nearby'    => $this->presetNearby(),
+            'preset_agent'     => $this->presetAgent(),
+            'use_current_agent' => $this->useCurrentAgent(),
             'geo_latitude'     => $this->geoLatitude(),
             'geo_longitude'    => $this->geoLongitude(),
             'geo_radius_km'    => $this->geoRadiusKm(),

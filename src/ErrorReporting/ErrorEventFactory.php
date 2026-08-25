@@ -85,6 +85,31 @@ final class ErrorEventFactory
         return $this->baseEvent($origin, 'error', $exception, $this->sanitizer->syncContext($context));
     }
 
+    /**
+     * Fallo de una acción programada cuyo propietario ya fue resuelto por el
+     * hook/grupo de la acción. A diferencia de fromSync(), NO vuelve a deducir
+     * el origen desde el archivo de la excepción: el queue runner de Action
+     * Scheduler crea la excepción dentro del vendor/ del plugin que hospeda la
+     * copia activa de la librería, que no es necesariamente el culpable.
+     *
+     * @param array<string, mixed> $context
+     * @return array<string, mixed>|null
+     */
+    public function fromScheduledAction(string $origin, \Throwable $error, array $context = []): ?array
+    {
+        $origin = $this->registry->normalizeOrigin($origin);
+        if ($origin === null || !$this->isReportableSyncFailure($error, $context)) {
+            return null;
+        }
+
+        return $this->baseEvent(
+            $origin,
+            'error',
+            $this->exceptionFromThrowable($this->registry->rootCause($error)),
+            $this->sanitizer->syncContext($context)
+        );
+    }
+
     /** @param array<string, mixed> $context */
     public function isReportableSyncFailure($error, array $context): bool
     {
@@ -160,7 +185,7 @@ final class ErrorEventFactory
                 'multisite' => is_multisite(),
             ],
             'request' => [
-                'method' => strtoupper(sanitize_key((string) ($_SERVER['REQUEST_METHOD'] ?? 'CLI'))),
+                'method' => strtoupper(sanitize_key(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'CLI')))),
                 'path' => $this->sanitizer->requestPath((string) ($_SERVER['REQUEST_URI'] ?? '/')),
                 'request_id' => $this->requestId(),
             ],
@@ -230,14 +255,18 @@ final class ErrorEventFactory
 
     private function requestId(): string
     {
-        $candidate = (string) ($_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        $candidate = sanitize_text_field(wp_unslash((string) ($_SERVER['HTTP_X_REQUEST_ID'] ?? '')));
         return preg_match('/^[A-Za-z0-9._-]{8,128}$/', $candidate) ? $candidate : '';
     }
 
     private function isClearlyInvalidAutomatedRequest(): bool
     {
-        $uri = strtolower((string) ($_SERVER['REQUEST_URI'] ?? ''));
-        $agent = strtolower((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        // La URI va sin sanitizar a propósito: este método busca justamente los
+        // bytes que un sanitizador borraría (%2e%2e, ../, NUL). Limpiarla antes
+        // de comparar dejaría pasar el escaneo que se quiere detectar.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $uri = strtolower(wp_unslash((string) ($_SERVER['REQUEST_URI'] ?? '')));
+        $agent = strtolower(sanitize_text_field(wp_unslash((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))));
         $invalidPaths = ['/.env', '/.git/', '/wp-config.php', '/vendor/phpunit/', '../', '%2e%2e', "\0"];
         $scannerAgents = ['sqlmap', 'nikto', 'masscan', 'zgrab', 'nuclei'];
         foreach ($invalidPaths as $needle) {
