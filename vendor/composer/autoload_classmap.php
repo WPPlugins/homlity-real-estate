@@ -402,6 +402,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Services\\IconRenderer' => $baseDir . '/src/Services/IconRenderer.php',
     'Homlity\\PluginInmobiliario\\Services\\LocalityPostType' => $baseDir . '/src/Services/LocalityPostType.php',
     'Homlity\\PluginInmobiliario\\Services\\LocationMetaService' => $baseDir . '/src/Services/LocationMetaService.php',
+    'Homlity\\PluginInmobiliario\\Services\\MediaFilenameService' => $baseDir . '/src/Services/MediaFilenameService.php',
     'Homlity\\PluginInmobiliario\\Services\\NinjaWhatsAppPropertyOverrideService' => $baseDir . '/src/Services/NinjaWhatsAppPropertyOverrideService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyAjaxService' => $baseDir . '/src/Services/PropertyAjaxService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyAnalyticsCleanupService' => $baseDir . '/src/Services/PropertyAnalyticsCleanupService.php',

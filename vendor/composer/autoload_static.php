@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4985c7eb45afc5971492d15d3308d09c
+class ComposerStaticInitb37a0a2555a97072844ed962ffb8ce3e
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -59,8 +59,8 @@ class ComposerStaticInit4985c7eb45afc5971492d15d3308d09c
         ),
         'Psr\\Http\\Message\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/http-factory/src',
-            1 => __DIR__ . '/..' . '/psr/http-message/src',
+            0 => __DIR__ . '/..' . '/psr/http-message/src',
+            1 => __DIR__ . '/..' . '/psr/http-factory/src',
         ),
         'Psr\\Http\\Client\\' => 
         array (
@@ -497,6 +497,7 @@ class ComposerStaticInit4985c7eb45afc5971492d15d3308d09c
         'Homlity\\PluginInmobiliario\\Services\\IconRenderer' => __DIR__ . '/../..' . '/src/Services/IconRenderer.php',
         'Homlity\\PluginInmobiliario\\Services\\LocalityPostType' => __DIR__ . '/../..' . '/src/Services/LocalityPostType.php',
         'Homlity\\PluginInmobiliario\\Services\\LocationMetaService' => __DIR__ . '/../..' . '/src/Services/LocationMetaService.php',
+        'Homlity\\PluginInmobiliario\\Services\\MediaFilenameService' => __DIR__ . '/../..' . '/src/Services/MediaFilenameService.php',
         'Homlity\\PluginInmobiliario\\Services\\NinjaWhatsAppPropertyOverrideService' => __DIR__ . '/../..' . '/src/Services/NinjaWhatsAppPropertyOverrideService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyAjaxService' => __DIR__ . '/../..' . '/src/Services/PropertyAjaxService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyAnalyticsCleanupService' => __DIR__ . '/../..' . '/src/Services/PropertyAnalyticsCleanupService.php',
@@ -648,9 +649,9 @@ class ComposerStaticInit4985c7eb45afc5971492d15d3308d09c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit4985c7eb45afc5971492d15d3308d09c::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit4985c7eb45afc5971492d15d3308d09c::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit4985c7eb45afc5971492d15d3308d09c::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitb37a0a2555a97072844ed962ffb8ce3e::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitb37a0a2555a97072844ed962ffb8ce3e::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitb37a0a2555a97072844ed962ffb8ce3e::$classMap;
 
         }, null, ClassLoader::class);
     }
