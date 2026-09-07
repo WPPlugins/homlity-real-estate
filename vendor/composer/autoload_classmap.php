@@ -316,6 +316,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyBreadcrumbWidget' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyBreadcrumbWidget.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyCardStylesTrait' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyCardStylesTrait.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyCardWidget' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyCardWidget.php',
+    'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyCodeWidget' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyCodeWidget.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyContentWidget' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyContentWidget.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyDynamicCodeButtonWidget' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyDynamicCodeButtonWidget.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyFeaturedCitiesWidget' => $baseDir . '/src/Integrations/Elementor/Widgets/PropertyFeaturedCitiesWidget.php',
