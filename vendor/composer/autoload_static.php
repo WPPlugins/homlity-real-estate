@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4
+class ComposerStaticInit25aab3f7b1afca64cb3fbf1751726655
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -403,7 +403,13 @@ class ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\AgentTextTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/AgentTextTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\AgentUrlTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/AgentUrlTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyCodeTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyCodeTag.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyFields' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyFields.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyGalleryTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyGalleryTag.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyImageTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyImageTag.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyTextTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyTextTag.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyUrlTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyUrlTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\ResolvesAgent' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/ResolvesAgent.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\ResolvesProperty' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/ResolvesProperty.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\ElementorProFormsIntegrationService' => __DIR__ . '/../..' . '/src/Integrations/Elementor/ElementorProFormsIntegrationService.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\BasePropertyWidget' => __DIR__ . '/../..' . '/src/Integrations/Elementor/Widgets/BasePropertyWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyAgentWidget' => __DIR__ . '/../..' . '/src/Integrations/Elementor/Widgets/PropertyAgentWidget.php',
@@ -508,6 +514,7 @@ class ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4
         'Homlity\\PluginInmobiliario\\Services\\PropertyContactClickTrackingService' => __DIR__ . '/../..' . '/src/Services/PropertyContactClickTrackingService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyDescription' => __DIR__ . '/../..' . '/src/Services/PropertyDescription.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyFaqGenerator' => __DIR__ . '/../..' . '/src/Services/PropertyFaqGenerator.php',
+        'Homlity\\PluginInmobiliario\\Services\\PropertyMedia' => __DIR__ . '/../..' . '/src/Services/PropertyMedia.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyPostType' => __DIR__ . '/../..' . '/src/Services/PropertyPostType.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertySearchService' => __DIR__ . '/../..' . '/src/Services/PropertySearchService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyTaxonomies' => __DIR__ . '/../..' . '/src/Services/PropertyTaxonomies.php',
@@ -650,9 +657,9 @@ class ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit3820c299f0bf5a6aeca0b84ebf497dd4::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit25aab3f7b1afca64cb3fbf1751726655::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit25aab3f7b1afca64cb3fbf1751726655::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit25aab3f7b1afca64cb3fbf1751726655::$classMap;
 
         }, null, ClassLoader::class);
     }
