@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit083a86ae64a44ceea55226bb24c4aa01
+class ComposerStaticInit3a99c37685353f472450a8c4e4cf0859
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -59,8 +59,8 @@ class ComposerStaticInit083a86ae64a44ceea55226bb24c4aa01
         ),
         'Psr\\Http\\Message\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/http-message/src',
-            1 => __DIR__ . '/..' . '/psr/http-factory/src',
+            0 => __DIR__ . '/..' . '/psr/http-factory/src',
+            1 => __DIR__ . '/..' . '/psr/http-message/src',
         ),
         'Psr\\Http\\Client\\' => 
         array (
@@ -657,9 +657,9 @@ class ComposerStaticInit083a86ae64a44ceea55226bb24c4aa01
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit083a86ae64a44ceea55226bb24c4aa01::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit083a86ae64a44ceea55226bb24c4aa01::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit083a86ae64a44ceea55226bb24c4aa01::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit3a99c37685353f472450a8c4e4cf0859::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit3a99c37685353f472450a8c4e4cf0859::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit3a99c37685353f472450a8c4e4cf0859::$classMap;
 
         }, null, ClassLoader::class);
     }
