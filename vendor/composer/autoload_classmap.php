@@ -424,6 +424,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Services\\PropertySearchService' => $baseDir . '/src/Services/PropertySearchService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyTaxonomies' => $baseDir . '/src/Services/PropertyTaxonomies.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyTechnicalSheetDownloadTrackingService' => $baseDir . '/src/Services/PropertyTechnicalSheetDownloadTrackingService.php',
+    'Homlity\\PluginInmobiliario\\Services\\PropertyTitleComposer' => $baseDir . '/src/Services/PropertyTitleComposer.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyUnavailableService' => $baseDir . '/src/Services/PropertyUnavailableService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyVisitTrackingService' => $baseDir . '/src/Services/PropertyVisitTrackingService.php',
     'Homlity\\PluginInmobiliario\\Services\\RelatedPropertiesQueryBuilder' => $baseDir . '/src/Services/RelatedPropertiesQueryBuilder.php',
