@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030
+class ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -443,6 +443,14 @@ class ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyTitleWidget' => __DIR__ . '/../..' . '/src/Integrations/Elementor/Widgets/PropertyTitleWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\PropertyVideoWidget' => __DIR__ . '/../..' . '/src/Integrations/Elementor/Widgets/PropertyVideoWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\Widgets\\SimulatorWidget' => __DIR__ . '/../..' . '/src/Integrations/Elementor/Widgets/SimulatorWidget.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\AccentColor' => __DIR__ . '/../..' . '/src/Integrations/Shared/AccentColor.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\CardGroupControls' => __DIR__ . '/../..' . '/src/Integrations/Shared/CardGroupControls.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\FilterShadow' => __DIR__ . '/../..' . '/src/Integrations/Shared/FilterShadow.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\ListingControlSections' => __DIR__ . '/../..' . '/src/Integrations/Shared/ListingControlSections.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyCardStylesTrait' => __DIR__ . '/../..' . '/src/Integrations/Shared/PropertyCardStylesTrait.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyFilterStylesTrait' => __DIR__ . '/../..' . '/src/Integrations/Shared/PropertyFilterStylesTrait.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyListingControlsTrait' => __DIR__ . '/../..' . '/src/Integrations/Shared/PropertyListingControlsTrait.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyListingStylesTrait' => __DIR__ . '/../..' . '/src/Integrations/Shared/PropertyListingStylesTrait.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Shortcode\\ShortcodeIntegrationService' => __DIR__ . '/../..' . '/src/Integrations/Shortcode/ShortcodeIntegrationService.php',
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\WPBakeryIntegrationService' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/WPBakeryIntegrationService.php',
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\BasePropertyWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/BasePropertyWidget.php',
@@ -476,6 +484,7 @@ class ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\PropertyTitleWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/PropertyTitleWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\PropertyVideoWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/PropertyVideoWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\SimulatorWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/SimulatorWidget.php',
+        'Homlity\\PluginInmobiliario\\Listing\\FilterPlaceholders' => __DIR__ . '/../..' . '/src/Listing/FilterPlaceholders.php',
         'Homlity\\PluginInmobiliario\\Listing\\HeroSliderConfig' => __DIR__ . '/../..' . '/src/Listing/HeroSliderConfig.php',
         'Homlity\\PluginInmobiliario\\Listing\\ListingConfig' => __DIR__ . '/../..' . '/src/Listing/ListingConfig.php',
         'Homlity\\PluginInmobiliario\\Listing\\ListingRenderer' => __DIR__ . '/../..' . '/src/Listing/ListingRenderer.php',
@@ -658,9 +667,9 @@ class ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitebb49c2a720dc93c2432f1e5decfe030::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f::$classMap;
 
         }, null, ClassLoader::class);
     }
