@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f
+class ComposerStaticInit8f36ea2c8f756acc839a845a9943445b
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -59,8 +59,8 @@ class ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f
         ),
         'Psr\\Http\\Message\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/http-message/src',
-            1 => __DIR__ . '/..' . '/psr/http-factory/src',
+            0 => __DIR__ . '/..' . '/psr/http-factory/src',
+            1 => __DIR__ . '/..' . '/psr/http-message/src',
         ),
         'Psr\\Http\\Client\\' => 
         array (
@@ -446,6 +446,7 @@ class ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f
         'Homlity\\PluginInmobiliario\\Integrations\\Shared\\AccentColor' => __DIR__ . '/../..' . '/src/Integrations/Shared/AccentColor.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Shared\\CardGroupControls' => __DIR__ . '/../..' . '/src/Integrations/Shared/CardGroupControls.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Shared\\FilterShadow' => __DIR__ . '/../..' . '/src/Integrations/Shared/FilterShadow.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Shared\\GroupControlType' => __DIR__ . '/../..' . '/src/Integrations/Shared/GroupControlType.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Shared\\ListingControlSections' => __DIR__ . '/../..' . '/src/Integrations/Shared/ListingControlSections.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyCardStylesTrait' => __DIR__ . '/../..' . '/src/Integrations/Shared/PropertyCardStylesTrait.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyFilterStylesTrait' => __DIR__ . '/../..' . '/src/Integrations/Shared/PropertyFilterStylesTrait.php',
@@ -667,9 +668,9 @@ class ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitfe8b9a30d3259202afa4f09e11bc305f::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit8f36ea2c8f756acc839a845a9943445b::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit8f36ea2c8f756acc839a845a9943445b::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit8f36ea2c8f756acc839a845a9943445b::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -351,6 +351,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Integrations\\Shared\\AccentColor' => $baseDir . '/src/Integrations/Shared/AccentColor.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Shared\\CardGroupControls' => $baseDir . '/src/Integrations/Shared/CardGroupControls.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Shared\\FilterShadow' => $baseDir . '/src/Integrations/Shared/FilterShadow.php',
+    'Homlity\\PluginInmobiliario\\Integrations\\Shared\\GroupControlType' => $baseDir . '/src/Integrations/Shared/GroupControlType.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Shared\\ListingControlSections' => $baseDir . '/src/Integrations/Shared/ListingControlSections.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyCardStylesTrait' => $baseDir . '/src/Integrations/Shared/PropertyCardStylesTrait.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Shared\\PropertyFilterStylesTrait' => $baseDir . '/src/Integrations/Shared/PropertyFilterStylesTrait.php',
