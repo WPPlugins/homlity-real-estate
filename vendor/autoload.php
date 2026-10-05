@@ -22,4 +22,4 @@ if (PHP_VERSION_ID < 50600) {
 
 require_once __DIR__ . '/composer/autoload_real.php';
 
-return ComposerAutoloaderInit8f36ea2c8f756acc839a845a9943445b::getLoader();
+return ComposerAutoloaderInit2634c38bb05d88eb3252b0a47e517ebb::getLoader();
