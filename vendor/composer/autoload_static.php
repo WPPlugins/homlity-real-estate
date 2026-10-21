@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a
+class ComposerStaticInitc540f625755b3e6df4cbc9caaa5bca3d
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -59,8 +59,8 @@ class ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a
         ),
         'Psr\\Http\\Message\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/http-factory/src',
-            1 => __DIR__ . '/..' . '/psr/http-message/src',
+            0 => __DIR__ . '/..' . '/psr/http-message/src',
+            1 => __DIR__ . '/..' . '/psr/http-factory/src',
         ),
         'Psr\\Http\\Client\\' => 
         array (
@@ -524,10 +524,14 @@ class ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a
         'Homlity\\PluginInmobiliario\\Services\\PropertyCodeRoutingService' => __DIR__ . '/../..' . '/src/Services/PropertyCodeRoutingService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyContactClickTrackingService' => __DIR__ . '/../..' . '/src/Services/PropertyContactClickTrackingService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyDescription' => __DIR__ . '/../..' . '/src/Services/PropertyDescription.php',
+        'Homlity\\PluginInmobiliario\\Services\\PropertyDuplicateDetector' => __DIR__ . '/../..' . '/src/Services/PropertyDuplicateDetector.php',
+        'Homlity\\PluginInmobiliario\\Services\\PropertyDuplicateService' => __DIR__ . '/../..' . '/src/Services/PropertyDuplicateService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyFaqGenerator' => __DIR__ . '/../..' . '/src/Services/PropertyFaqGenerator.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyMedia' => __DIR__ . '/../..' . '/src/Services/PropertyMedia.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyPostType' => __DIR__ . '/../..' . '/src/Services/PropertyPostType.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertySearchService' => __DIR__ . '/../..' . '/src/Services/PropertySearchService.php',
+        'Homlity\\PluginInmobiliario\\Services\\PropertySummaryComposer' => __DIR__ . '/../..' . '/src/Services/PropertySummaryComposer.php',
+        'Homlity\\PluginInmobiliario\\Services\\PropertySummaryService' => __DIR__ . '/../..' . '/src/Services/PropertySummaryService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyTaxonomies' => __DIR__ . '/../..' . '/src/Services/PropertyTaxonomies.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyTechnicalSheetDownloadTrackingService' => __DIR__ . '/../..' . '/src/Services/PropertyTechnicalSheetDownloadTrackingService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyTitleComposer' => __DIR__ . '/../..' . '/src/Services/PropertyTitleComposer.php',
@@ -536,6 +540,7 @@ class ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a
         'Homlity\\PluginInmobiliario\\Services\\RelatedPropertiesQueryBuilder' => __DIR__ . '/../..' . '/src/Services/RelatedPropertiesQueryBuilder.php',
         'Homlity\\PluginInmobiliario\\Services\\RetiredPropertyRecoveryService' => __DIR__ . '/../..' . '/src/Services/RetiredPropertyRecoveryService.php',
         'Homlity\\PluginInmobiliario\\Services\\SearchLocationDefaults' => __DIR__ . '/../..' . '/src/Services/SearchLocationDefaults.php',
+        'Homlity\\PluginInmobiliario\\Services\\SearchRobotsService' => __DIR__ . '/../..' . '/src/Services/SearchRobotsService.php',
         'Homlity\\PluginInmobiliario\\Services\\SeoGeoSchemaService' => __DIR__ . '/../..' . '/src/Services/SeoGeoSchemaService.php',
         'Homlity\\PluginInmobiliario\\Services\\SeoGeoSettingsService' => __DIR__ . '/../..' . '/src/Services/SeoGeoSettingsService.php',
         'Homlity\\PluginInmobiliario\\Services\\SeoIntegrationService' => __DIR__ . '/../..' . '/src/Services/SeoIntegrationService.php',
@@ -550,6 +555,7 @@ class ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a
         'Homlity\\PluginInmobiliario\\Services\\TechnicalSheetService' => __DIR__ . '/../..' . '/src/Services/TechnicalSheetService.php',
         'Homlity\\PluginInmobiliario\\Services\\TemplateEditorService' => __DIR__ . '/../..' . '/src/Services/TemplateEditorService.php',
         'Homlity\\PluginInmobiliario\\Services\\TemplateService' => __DIR__ . '/../..' . '/src/Services/TemplateService.php',
+        'Homlity\\PluginInmobiliario\\Services\\UnavailablePageRenderer' => __DIR__ . '/../..' . '/src/Services/UnavailablePageRenderer.php',
         'Homlity\\PluginInmobiliario\\Services\\UnavailablePropertyContext' => __DIR__ . '/../..' . '/src/Services/UnavailablePropertyContext.php',
         'Homlity\\PluginInmobiliario\\Services\\UnavailablePropertyShortcodesService' => __DIR__ . '/../..' . '/src/Services/UnavailablePropertyShortcodesService.php',
         'Homlity\\PluginInmobiliario\\Services\\UserMetaService' => __DIR__ . '/../..' . '/src/Services/UserMetaService.php',
@@ -669,9 +675,9 @@ class ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9ed91c3af774bd98d27da333ef900c0a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc540f625755b3e6df4cbc9caaa5bca3d::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc540f625755b3e6df4cbc9caaa5bca3d::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc540f625755b3e6df4cbc9caaa5bca3d::$classMap;
 
         }, null, ClassLoader::class);
     }
