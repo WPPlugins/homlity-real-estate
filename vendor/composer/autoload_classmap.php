@@ -405,6 +405,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Services\\BotDetector' => $baseDir . '/src/Services/BotDetector.php',
     'Homlity\\PluginInmobiliario\\Services\\CapabilityService' => $baseDir . '/src/Services/CapabilityService.php',
     'Homlity\\PluginInmobiliario\\Services\\CardPriceResolver' => $baseDir . '/src/Services/CardPriceResolver.php',
+    'Homlity\\PluginInmobiliario\\Services\\CardTitleResolver' => $baseDir . '/src/Services/CardTitleResolver.php',
     'Homlity\\PluginInmobiliario\\Services\\CrmAdminService' => $baseDir . '/src/Services/CrmAdminService.php',
     'Homlity\\PluginInmobiliario\\Services\\CrmInfrastructureService' => $baseDir . '/src/Services/CrmInfrastructureService.php',
     'Homlity\\PluginInmobiliario\\Services\\CrmIntegrationService' => $baseDir . '/src/Services/CrmIntegrationService.php',
