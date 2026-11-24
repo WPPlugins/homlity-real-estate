@@ -308,6 +308,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\AgentTextTag' => $baseDir . '/src/Integrations/Elementor/DynamicTags/AgentTextTag.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\AgentUrlTag' => $baseDir . '/src/Integrations/Elementor/DynamicTags/AgentUrlTag.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyCodeTag' => $baseDir . '/src/Integrations/Elementor/DynamicTags/PropertyCodeTag.php',
+    'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyCodeUrlTag' => $baseDir . '/src/Integrations/Elementor/DynamicTags/PropertyCodeUrlTag.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyFields' => $baseDir . '/src/Integrations/Elementor/DynamicTags/PropertyFields.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyGalleryTag' => $baseDir . '/src/Integrations/Elementor/DynamicTags/PropertyGalleryTag.php',
     'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyImageTag' => $baseDir . '/src/Integrations/Elementor/DynamicTags/PropertyImageTag.php',

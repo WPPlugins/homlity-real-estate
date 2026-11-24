@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit2c528992263f7e58327faf07fafee815
+class ComposerStaticInit7757027d9796cb6982ccfb66163dd93a
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -403,6 +403,7 @@ class ComposerStaticInit2c528992263f7e58327faf07fafee815
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\AgentTextTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/AgentTextTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\AgentUrlTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/AgentUrlTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyCodeTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyCodeTag.php',
+        'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyCodeUrlTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyCodeUrlTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyFields' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyFields.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyGalleryTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyGalleryTag.php',
         'Homlity\\PluginInmobiliario\\Integrations\\Elementor\\DynamicTags\\PropertyImageTag' => __DIR__ . '/../..' . '/src/Integrations/Elementor/DynamicTags/PropertyImageTag.php',
@@ -682,9 +683,9 @@ class ComposerStaticInit2c528992263f7e58327faf07fafee815
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit2c528992263f7e58327faf07fafee815::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit2c528992263f7e58327faf07fafee815::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit2c528992263f7e58327faf07fafee815::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7757027d9796cb6982ccfb66163dd93a::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7757027d9796cb6982ccfb66163dd93a::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7757027d9796cb6982ccfb66163dd93a::$classMap;
 
         }, null, ClassLoader::class);
     }

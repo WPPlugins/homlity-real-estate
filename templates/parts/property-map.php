@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) {
 use Homlity\PluginInmobiliario\Services\PropertyPostType;
 use Homlity\PluginInmobiliario\Services\PropertyTaxonomies;
 use Homlity\PluginInmobiliario\Services\CardPriceResolver;
+use Homlity\PluginInmobiliario\Services\PropertyMedia;
 
 if (!function_exists('homlity_property_map_is_valid_coord')) {
     function homlity_property_map_is_valid_coord($lat, $lng): bool
@@ -111,7 +112,9 @@ $buildMarkerData = static function (int $propertyId) use ($meta): array {
         'id' => $propertyId,
         'title' => get_the_title($propertyId),
         'url' => get_permalink($propertyId),
-        'thumbnail' => get_the_post_thumbnail_url($propertyId, 'medium') ?: '',
+        // PropertyMedia also covers the featured URL/gallery used by CRM-synced
+        // properties when WordPress has no attachment thumbnail.
+        'thumbnail' => PropertyMedia::mainImageUrl($propertyId),
         'operations' => $termNames(PropertyTaxonomies::TAXONOMY_OPERATION),
         'prices' => $priceLines,
         'bedrooms' => get_post_meta($propertyId, $meta['bedrooms'], true),
@@ -204,43 +207,42 @@ wp_enqueue_script(
     data-settings="<?php echo esc_attr(wp_json_encode($settingsPayload)); ?>"
     style="--hml-property-map-height: <?php echo esc_attr((string) $mapHeight); ?>px;"
 >
-    <?php if ($showTabs) : ?>
-    <div class="property-map__tabs" role="tablist" aria-label="<?php esc_attr_e('Mapa del inmueble', 'homlity-real-estate'); ?>">
-        <button type="button" class="property-map__tab is-active" data-map-tab="map" id="<?php echo esc_attr($mapId . '-tab-map'); ?>" role="tab" aria-selected="true" aria-controls="<?php echo esc_attr($mapId . '-panel-map'); ?>">
-            <span class="property-map__tab-icon" aria-hidden="true">
-                <?php if (class_exists('\Homlity\PluginInmobiliario\Services\IconRenderer') && !empty($tabMapIcon['value'])) : ?>
-                    <?php \Homlity\PluginInmobiliario\Services\IconRenderer::render($tabMapIcon, ['aria-hidden' => 'true']); ?>
-                <?php else : ?>
-                    <?php echo homlity_property_map_icon_svg('map'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                <?php endif; ?>
-            </span>
-            <span class="property-map__tab-label"><?php echo esc_html($widgetSettings['map_tab_text_map'] ?? __('Mapa', 'homlity-real-estate')); ?></span>
-        </button>
-        <?php if ($showStreetView) : ?>
-        <button
-            type="button"
-            class="property-map__tab"
-            data-map-tab="street"
-            id="<?php echo esc_attr($mapId . '-tab-street'); ?>"
-            role="tab"
-            aria-selected="false"
-            aria-controls="<?php echo esc_attr($mapId . '-panel-street'); ?>"
-            aria-disabled="false"
-        >
-            <span class="property-map__tab-icon" aria-hidden="true">
-                <?php if (class_exists('\Homlity\PluginInmobiliario\Services\IconRenderer') && !empty($tabStreetIcon['value'])) : ?>
-                    <?php \Homlity\PluginInmobiliario\Services\IconRenderer::render($tabStreetIcon, ['aria-hidden' => 'true']); ?>
-                <?php else : ?>
-                    <?php echo homlity_property_map_icon_svg('street'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                <?php endif; ?>
-            </span>
-            <span class="property-map__tab-label"><?php echo esc_html($widgetSettings['map_tab_text_street'] ?? __('Street View', 'homlity-real-estate')); ?></span>
-        </button>
-        <?php endif; ?>
-    </div>
-    <?php endif; ?>
-
     <div class="property-map__frame" data-map-tabs>
+        <?php if ($showTabs) : ?>
+        <div class="property-map__tabs" role="tablist" aria-label="<?php esc_attr_e('Mapa del inmueble', 'homlity-real-estate'); ?>">
+            <button type="button" class="property-map__tab is-active" data-map-tab="map" id="<?php echo esc_attr($mapId . '-tab-map'); ?>" role="tab" aria-selected="true" aria-controls="<?php echo esc_attr($mapId . '-panel-map'); ?>">
+                <span class="property-map__tab-icon" aria-hidden="true">
+                    <?php if (class_exists('\Homlity\PluginInmobiliario\Services\IconRenderer') && !empty($tabMapIcon['value'])) : ?>
+                        <?php \Homlity\PluginInmobiliario\Services\IconRenderer::render($tabMapIcon, ['aria-hidden' => 'true']); ?>
+                    <?php else : ?>
+                        <?php echo homlity_property_map_icon_svg('map'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    <?php endif; ?>
+                </span>
+                <span class="property-map__tab-label"><?php echo esc_html($widgetSettings['map_tab_text_map'] ?? __('Mapa', 'homlity-real-estate')); ?></span>
+            </button>
+            <?php if ($showStreetView) : ?>
+            <button
+                type="button"
+                class="property-map__tab"
+                data-map-tab="street"
+                id="<?php echo esc_attr($mapId . '-tab-street'); ?>"
+                role="tab"
+                aria-selected="false"
+                aria-controls="<?php echo esc_attr($mapId . '-panel-street'); ?>"
+                aria-disabled="false"
+            >
+                <span class="property-map__tab-icon" aria-hidden="true">
+                    <?php if (class_exists('\Homlity\PluginInmobiliario\Services\IconRenderer') && !empty($tabStreetIcon['value'])) : ?>
+                        <?php \Homlity\PluginInmobiliario\Services\IconRenderer::render($tabStreetIcon, ['aria-hidden' => 'true']); ?>
+                    <?php else : ?>
+                        <?php echo homlity_property_map_icon_svg('street'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    <?php endif; ?>
+                </span>
+                <span class="property-map__tab-label"><?php echo esc_html($widgetSettings['map_tab_text_street'] ?? __('Street View', 'homlity-real-estate')); ?></span>
+            </button>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
         <div class="property-map__panel is-active" data-map-panel="map" id="<?php echo esc_attr($mapId . '-panel-map'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($mapId . '-tab-map'); ?>">
             <?php if ($mapProvider === 'google_map') : ?>
                 <iframe src="<?php echo esc_url($mapUrl); ?>" loading="lazy" allowfullscreen title="<?php esc_attr_e('Mapa de la propiedad', 'homlity-real-estate'); ?>"></iframe>
