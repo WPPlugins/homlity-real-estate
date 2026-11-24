@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7757027d9796cb6982ccfb66163dd93a
+class ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -524,6 +524,7 @@ class ComposerStaticInit7757027d9796cb6982ccfb66163dd93a
         'Homlity\\PluginInmobiliario\\Services\\LocalityPostType' => __DIR__ . '/../..' . '/src/Services/LocalityPostType.php',
         'Homlity\\PluginInmobiliario\\Services\\LocationMetaService' => __DIR__ . '/../..' . '/src/Services/LocationMetaService.php',
         'Homlity\\PluginInmobiliario\\Services\\MediaFilenameService' => __DIR__ . '/../..' . '/src/Services/MediaFilenameService.php',
+        'Homlity\\PluginInmobiliario\\Services\\MediaGalleryAssets' => __DIR__ . '/../..' . '/src/Services/MediaGalleryAssets.php',
         'Homlity\\PluginInmobiliario\\Services\\NinjaWhatsAppPropertyOverrideService' => __DIR__ . '/../..' . '/src/Services/NinjaWhatsAppPropertyOverrideService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyAjaxService' => __DIR__ . '/../..' . '/src/Services/PropertyAjaxService.php',
         'Homlity\\PluginInmobiliario\\Services\\PropertyAnalyticsCleanupService' => __DIR__ . '/../..' . '/src/Services/PropertyAnalyticsCleanupService.php',
@@ -683,9 +684,9 @@ class ComposerStaticInit7757027d9796cb6982ccfb66163dd93a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7757027d9796cb6982ccfb66163dd93a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7757027d9796cb6982ccfb66163dd93a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit7757027d9796cb6982ccfb66163dd93a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356::$classMap;
 
         }, null, ClassLoader::class);
     }

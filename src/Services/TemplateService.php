@@ -819,10 +819,7 @@ class TemplateService implements ServiceInterface
             HOMLITY_PLUGIN_VERSION
         );
 
-        $inlineCss = $this->buildPrimaryColorCss($settings['primary_color']);
-        if ($inlineCss !== '') {
-            wp_add_inline_style('homlity-real-estate-front-components', $inlineCss);
-        }
+        $this->enqueueBrandColorStyle();
 
         wp_enqueue_script(
             'homlity-real-estate-contact-tracking',
@@ -876,20 +873,8 @@ class TemplateService implements ServiceInterface
             ]);
         }
 
-        // Required by legacy "Tabs multimedia inmueble" photos slider.
-        wp_enqueue_style(
-            'homlity-real-estate-swiper',
-            HOMLITY_PLUGIN_URL . 'assets/vendor/swiper/swiper-bundle.min.css',
-            [],
-            '11.0.0'
-        );
-        wp_enqueue_script(
-            'homlity-real-estate-swiper',
-            HOMLITY_PLUGIN_URL . 'assets/vendor/swiper/swiper-bundle.min.js',
-            [],
-            '11.0.0',
-            true
-        );
+        // Fotos del inmueble (widgets y plantilla): carrusel Splide + lightbox PhotoSwipe.
+        MediaGalleryAssets::enqueue();
 
         $galleryDeps = [];
         if ($settings['detail_gallery_mode'] === 'owl_gallery') {
@@ -917,22 +902,7 @@ class TemplateService implements ServiceInterface
 
             $galleryDeps = ['jquery', 'homlity-real-estate-owl-carousel'];
         } else {
-            wp_enqueue_style(
-                'homlity-real-estate-glightbox',
-                HOMLITY_PLUGIN_URL . 'assets/vendor/glightbox/glightbox.min.css',
-                [],
-                '3.3.1'
-            );
-
-            wp_enqueue_script(
-                'homlity-real-estate-glightbox',
-                HOMLITY_PLUGIN_URL . 'assets/vendor/glightbox/glightbox.min.js',
-                [],
-                '3.3.1',
-                true
-            );
-
-            $galleryDeps = ['homlity-real-estate-glightbox'];
+            return;
         }
 
         wp_enqueue_script(
@@ -1130,6 +1100,19 @@ class TemplateService implements ServiceInterface
         ]);
     }
 
+    /**
+     * Makes the configured agency brand color available to every builder
+     * stylesheet. Widget-level color controls still override this variable.
+     */
+    public function enqueueBrandColorStyle(): void
+    {
+        $settings = $this->publicSettings();
+        $inlineCss = $this->buildPrimaryColorCss($settings['primary_color']);
+        if ($inlineCss !== '') {
+            wp_add_inline_style('homlity-real-estate-front-components', $inlineCss);
+        }
+    }
+
     private function publicSettings(): array
     {
         $defaults = [
@@ -1166,7 +1149,7 @@ class TemplateService implements ServiceInterface
         }
 
         return sprintf(
-            'body{--homlity-primary-color:%1$s;--homlity-primary-color-rgb:%2$d,%3$d,%4$d;--homlity-primary-color-soft:rgba(%2$d,%3$d,%4$d,0.12);--homlity-primary-color-strong:rgba(%2$d,%3$d,%4$d,0.18);}',
+            'body{--homlity-site-primary-color:%1$s;--homlity-site-primary-rgb:%2$d,%3$d,%4$d;--homlity-primary-color:%1$s;--homlity-primary-color-rgb:%2$d,%3$d,%4$d;--homlity-primary-color-soft:rgba(%2$d,%3$d,%4$d,0.12);--homlity-primary-color-strong:rgba(%2$d,%3$d,%4$d,0.18);}',
             $color,
             $rgb[0],
             $rgb[1],
