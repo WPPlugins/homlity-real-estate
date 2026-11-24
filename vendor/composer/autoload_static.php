@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitdda9c9409f20577133c6a65c8cd4d75d
+class ComposerStaticInit2c528992263f7e58327faf07fafee815
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -490,6 +490,12 @@ class ComposerStaticInitdda9c9409f20577133c6a65c8cd4d75d
         'Homlity\\PluginInmobiliario\\Listing\\ListingConfig' => __DIR__ . '/../..' . '/src/Listing/ListingConfig.php',
         'Homlity\\PluginInmobiliario\\Listing\\ListingRenderer' => __DIR__ . '/../..' . '/src/Listing/ListingRenderer.php',
         'Homlity\\PluginInmobiliario\\Listing\\PaginationWindow' => __DIR__ . '/../..' . '/src/Listing/PaginationWindow.php',
+        'Homlity\\PluginInmobiliario\\Search\\PropertyIndexAdminPage' => __DIR__ . '/../..' . '/src/Search/PropertyIndexAdminPage.php',
+        'Homlity\\PluginInmobiliario\\Search\\PropertyIndexQuery' => __DIR__ . '/../..' . '/src/Search/PropertyIndexQuery.php',
+        'Homlity\\PluginInmobiliario\\Search\\PropertyIndexRebuilder' => __DIR__ . '/../..' . '/src/Search/PropertyIndexRebuilder.php',
+        'Homlity\\PluginInmobiliario\\Search\\PropertyIndexSchema' => __DIR__ . '/../..' . '/src/Search/PropertyIndexSchema.php',
+        'Homlity\\PluginInmobiliario\\Search\\PropertyIndexSync' => __DIR__ . '/../..' . '/src/Search/PropertyIndexSync.php',
+        'Homlity\\PluginInmobiliario\\Search\\PropertyIndexer' => __DIR__ . '/../..' . '/src/Search/PropertyIndexer.php',
         'Homlity\\PluginInmobiliario\\Services\\AdminBarService' => __DIR__ . '/../..' . '/src/Services/AdminBarService.php',
         'Homlity\\PluginInmobiliario\\Services\\AdminMenuService' => __DIR__ . '/../..' . '/src/Services/AdminMenuService.php',
         'Homlity\\PluginInmobiliario\\Services\\AgentProfileService' => __DIR__ . '/../..' . '/src/Services/AgentProfileService.php',
@@ -676,9 +682,9 @@ class ComposerStaticInitdda9c9409f20577133c6a65c8cd4d75d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitdda9c9409f20577133c6a65c8cd4d75d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitdda9c9409f20577133c6a65c8cd4d75d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitdda9c9409f20577133c6a65c8cd4d75d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit2c528992263f7e58327faf07fafee815::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit2c528992263f7e58327faf07fafee815::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit2c528992263f7e58327faf07fafee815::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -13,6 +13,7 @@ namespace Homlity\PluginInmobiliario\Services;
 
 use Homlity\Developer\Support\Hooks;
 use Homlity\PluginInmobiliario\Core\Contracts\ServiceInterface;
+use Homlity\PluginInmobiliario\Search\PropertyIndexSchema;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -20,6 +21,9 @@ if (!defined('ABSPATH')) {
 
 class PropertySearchService implements ServiceInterface
 {
+    /** @var array<string,int> Totales de búsquedas ya ejecutadas en esta petición. */
+    private static array $queryTotals = [];
+
     /**
      * Query var que lleva el sentido del orden cuando se ordena por precio.
      *
@@ -70,9 +74,18 @@ class PropertySearchService implements ServiceInterface
         $postId = $this->findPropertyByExactCode($code);
         $syncResult = null;
 
-        if ($postId <= 0 && $this->looksLikePropertyCode($code)) {
+        // q/s siguen resolviendo códigos locales, pero nunca deben bloquear la
+        // búsqueda con una llamada remota: también parecen códigos años y
+        // números corrientes. La sincronización queda reservada a los
+        // parámetros explícitos de código.
+        $explicitCode = $this->hasExplicitPropertyCodeRequest();
+        $missKey = 'homlity_code_miss_' . md5($code);
+        if ($postId <= 0 && $explicitCode && $this->looksLikePropertyCode($code) && get_transient($missKey) === false) {
             $syncResult = SyncRegistry::syncByCodeDetailed($code);
             $postId = (int) ($syncResult['post_id'] ?? 0);
+            if ($postId <= 0) {
+                set_transient($missKey, 1, HOUR_IN_SECONDS);
+            }
         }
 
         if ($postId <= 0) {
@@ -106,7 +119,7 @@ class PropertySearchService implements ServiceInterface
 
         // Mostrar únicamente inmuebles activos/disponibles.
         // Si el meta no existe (carga manual o integraciones antiguas), se permite.
-        $args['meta_query'][] = [
+        $args['meta_query']['homlity_status'] = [
             'relation' => 'OR',
             [
                 'key' => '_property_status',
@@ -118,7 +131,7 @@ class PropertySearchService implements ServiceInterface
                 'compare' => '=',
             ],
         ];
-        $args['meta_query'][] = [
+        $args['meta_query']['homlity_available'] = [
             'relation' => 'OR',
             [
                 'key' => '_property_available',
@@ -242,7 +255,7 @@ class PropertySearchService implements ServiceInterface
         // Advisor (asesor) filter
         $agentId = absint($params['preset_agent'] ?? 0);
         if ($agentId > 0) {
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_agent'] = [
                 'key'     => '_property_agent_id',
                 'value'   => $agentId,
                 'compare' => '=',
@@ -252,7 +265,7 @@ class PropertySearchService implements ServiceInterface
 
         // Featured only
         if (!empty($params['featured'])) {
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_featured'] = [
                 'key'     => '_property_featured',
                 'value'   => '1',
                 'compare' => '=',
@@ -275,13 +288,13 @@ class PropertySearchService implements ServiceInterface
                 $priceQuery['compare'] = '<=';
                 $priceQuery['value']   = $priceMax;
             }
-            $args['meta_query'][] = $priceQuery;
+            $args['meta_query']['homlity_price'] = $priceQuery;
         }
 
         // Bedrooms / bathrooms (minimum)
         $bedrooms = absint($params['bedrooms'] ?? 0);
         if ($bedrooms) {
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_bedrooms'] = [
                 'key'     => '_property_bedrooms',
                 'value'   => $bedrooms,
                 'type'    => 'NUMERIC',
@@ -291,7 +304,7 @@ class PropertySearchService implements ServiceInterface
 
         $bathrooms = absint($params['bathrooms'] ?? 0);
         if ($bathrooms) {
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_bathrooms'] = [
                 'key'     => '_property_bathrooms',
                 'value'   => $bathrooms,
                 'type'    => 'NUMERIC',
@@ -301,7 +314,7 @@ class PropertySearchService implements ServiceInterface
 
         $parking = absint($params['parking'] ?? 0);
         if ($parking) {
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_parking'] = [
                 'key'     => '_property_parking',
                 'value'   => $parking,
                 'type'    => 'NUMERIC',
@@ -323,7 +336,7 @@ class PropertySearchService implements ServiceInterface
                 $areaQuery['compare'] = '<=';
                 $areaQuery['value'] = $areaMax;
             }
-            $args['meta_query'][] = $areaQuery;
+            $args['meta_query']['homlity_area'] = $areaQuery;
         }
 
         $lat = is_numeric($params['geo_latitude'] ?? null) ? (float) $params['geo_latitude'] : null;
@@ -332,13 +345,13 @@ class PropertySearchService implements ServiceInterface
         if ($lat !== null && $lng !== null && $radiusKm > 0) {
             $latDelta = $radiusKm / 111.045;
             $lngDelta = $radiusKm / max(1, 111.045 * cos(deg2rad($lat)));
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_lat'] = [
                 'key' => '_property_latitude',
                 'value' => [$lat - $latDelta, $lat + $latDelta],
                 'type' => 'DECIMAL(10,6)',
                 'compare' => 'BETWEEN',
             ];
-            $args['meta_query'][] = [
+            $args['meta_query']['homlity_lng'] = [
                 'key' => '_property_longitude',
                 'value' => [$lng - $lngDelta, $lng + $lngDelta],
                 'type' => 'DECIMAL(10,6)',
@@ -379,6 +392,27 @@ class PropertySearchService implements ServiceInterface
                 $args['order']   = 'DESC';
         }
 
+        $indexFilters = [
+            'price_column' => $this->resolvePriceMetaKey($params),
+            'price_min' => $priceMin,
+            'price_max' => $priceMax,
+            'bedrooms' => $bedrooms,
+            'bathrooms' => $bathrooms,
+            'parking' => $parking,
+            'area_min' => $areaMin,
+            'area_max' => $areaMax,
+            'featured' => !empty($params['featured']),
+            'agent_id' => $agentId,
+            'orderby' => $orderby,
+            'order' => $order,
+            'keyword' => isset($args['homlity_keyword_search']) ? (string) $args['homlity_keyword_search'] : '',
+        ];
+        if (isset($latDelta, $lngDelta, $lat, $lng)) {
+            $indexFilters['lat'] = [$lat - $latDelta, $lat + $latDelta];
+            $indexFilters['lng'] = [$lng - $lngDelta, $lng + $lngDelta];
+        }
+        $args['homlity_index_filters'] = $indexFilters;
+
         /**
          * Filters the `WP_Query` arguments used to list and search properties.
          *
@@ -412,6 +446,9 @@ class PropertySearchService implements ServiceInterface
      */
     public function applyPriceOrder(array $clauses, \WP_Query $query): array
     {
+        if (\Homlity\PluginInmobiliario\Search\PropertyIndexQuery::isActive($query)) {
+            return $clauses;
+        }
         $direction = strtoupper((string) $query->get(self::PRICE_ORDER_QUERY_VAR));
         if ($direction !== 'ASC' && $direction !== 'DESC') {
             return $clauses;
@@ -473,6 +510,9 @@ class PropertySearchService implements ServiceInterface
 
     public function applyPriorityKeywordSearch(array $clauses, \WP_Query $query): array
     {
+        if (\Homlity\PluginInmobiliario\Search\PropertyIndexQuery::isActive($query)) {
+            return $clauses;
+        }
         $rawTerm = $query->get('homlity_keyword_search');
         if (!is_string($rawTerm) || $rawTerm === '') {
             return $clauses;
@@ -500,30 +540,33 @@ class PropertySearchService implements ServiceInterface
             ON {$wpdb->posts}.ID = homlity_pm_sync.post_id
             AND homlity_pm_sync.meta_key = '_homlity_sync_id'";
 
-        $clauses['join'] .= " LEFT JOIN {$wpdb->term_relationships} AS homlity_tr
-            ON {$wpdb->posts}.ID = homlity_tr.object_id
-            LEFT JOIN {$wpdb->term_taxonomy} AS homlity_tt
-            ON homlity_tr.term_taxonomy_id = homlity_tt.term_taxonomy_id
-            AND homlity_tt.taxonomy = '" . esc_sql(PropertyTaxonomies::TAXONOMY_FEATURE) . "'
-            LEFT JOIN {$wpdb->terms} AS homlity_terms
-            ON homlity_tt.term_id = homlity_terms.term_id";
-
-        $whereSearch = $wpdb->prepare(
-            "(
-                homlity_pm_code.meta_value LIKE %s
-                OR homlity_pm_sync.meta_value LIKE %s
-                OR {$wpdb->posts}.post_title LIKE %s
-                OR {$wpdb->posts}.post_excerpt LIKE %s
-                OR {$wpdb->posts}.post_content LIKE %s
-                OR homlity_terms.name LIKE %s
-            )",
-            $likeAny,
-            $likeAny,
-            $likeAny,
-            $likeAny,
-            $likeAny,
+        $includeContent = (bool) apply_filters('homlity/search/include_content', false, $term);
+        $featureMatch = $wpdb->prepare(
+            "EXISTS (SELECT 1 FROM {$wpdb->term_relationships} AS homlity_feature_tr
+                INNER JOIN {$wpdb->term_taxonomy} AS homlity_feature_tt
+                    ON homlity_feature_tr.term_taxonomy_id = homlity_feature_tt.term_taxonomy_id
+                INNER JOIN {$wpdb->terms} AS homlity_feature_terms
+                    ON homlity_feature_tt.term_id = homlity_feature_terms.term_id
+                WHERE homlity_feature_tr.object_id = {$wpdb->posts}.ID
+                    AND homlity_feature_tt.taxonomy = %s
+                    AND homlity_feature_terms.name LIKE %s)",
+            PropertyTaxonomies::TAXONOMY_FEATURE,
             $likeAny
         );
+
+        // Cada fragmento se prepara por separado. Así un término que contenga
+        // paréntesis o porcentajes no altera el conteo de placeholders del OR.
+        $whereParts = [
+            $wpdb->prepare('homlity_pm_code.meta_value LIKE %s', $likeAny),
+            $wpdb->prepare('homlity_pm_sync.meta_value LIKE %s', $likeAny),
+            $wpdb->prepare("{$wpdb->posts}.post_title LIKE %s", $likeAny),
+            $wpdb->prepare("{$wpdb->posts}.post_excerpt LIKE %s", $likeAny),
+            $featureMatch,
+        ];
+        if ($includeContent) {
+            $whereParts[] = $wpdb->prepare("{$wpdb->posts}.post_content LIKE %s", $likeAny);
+        }
+        $whereSearch = '(' . implode(' OR ', $whereParts) . ')';
         $clauses['where'] .= " AND {$whereSearch}";
 
         $rankSql = $wpdb->prepare(
@@ -534,9 +577,9 @@ class PropertySearchService implements ServiceInterface
                 WHEN homlity_pm_sync.meta_value LIKE %s THEN 1
                 WHEN {$wpdb->posts}.post_title LIKE %s THEN 2
                 WHEN {$wpdb->posts}.post_title LIKE %s THEN 3
-                WHEN homlity_terms.name LIKE %s THEN 4
+                WHEN __HOMLITY_FEATURE_MATCH__ THEN 4
                 WHEN {$wpdb->posts}.post_excerpt LIKE %s THEN 5
-                WHEN {$wpdb->posts}.post_content LIKE %s THEN 6
+                " . ($includeContent ? "WHEN {$wpdb->posts}.post_content LIKE %s THEN 6" : '') . "
                 ELSE 9
             END",
             $term,
@@ -547,22 +590,21 @@ class PropertySearchService implements ServiceInterface
             $likeAny,
             $likeAny,
             $likeAny,
-            $likeAny
+            ...($includeContent ? [$likeAny] : [])
         );
+        $rankSql = str_replace('__HOMLITY_FEATURE_MATCH__', $featureMatch, $rankSql);
 
-        // The rank reads columns from the joined tables while the query groups
-        // by post ID. Aggregating it keeps the best match per property and,
-        // more importantly, makes the statement valid under MySQL's
-        // ONLY_FULL_GROUP_BY, which is on by default since 5.7 and otherwise
-        // fails the whole query — leaving the search with zero results.
+        // The meta joins can expose more than one row for a property. MIN()
+        // keeps the best relevance score and makes ORDER BY valid with the
+        // GROUP BY wp_posts.ID that WP_Query adds for our non-empty meta_query
+        // under MySQL's ONLY_FULL_GROUP_BY mode.
         $rankSql = 'MIN(' . $rankSql . ')';
 
         $existingOrderby = trim((string) ($clauses['orderby'] ?? ''));
         $clauses['orderby'] = $rankSql . ($existingOrderby !== '' ? ', ' . $existingOrderby : '');
-        $clauses['distinct'] = 'DISTINCT';
 
-        $groupBy = trim((string) ($clauses['groupby'] ?? ''));
         $postIdField = "{$wpdb->posts}.ID";
+        $groupBy = trim((string) ($clauses['groupby'] ?? ''));
         if ($groupBy === '') {
             $clauses['groupby'] = $postIdField;
         } elseif (stripos($groupBy, $postIdField) === false) {
@@ -783,7 +825,57 @@ class PropertySearchService implements ServiceInterface
         return '';
     }
 
-    private function looksLikePropertyCode(string $value): bool
+    private function hasExplicitPropertyCodeRequest(): bool
+    {
+        foreach (['codigo', 'property_code', 'code'] as $param) {
+            if (isset($_GET[$param]) && sanitize_text_field(wp_unslash((string) $_GET[$param])) !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function rememberQueryTotal(array $args, int $total): void
+    {
+        self::$queryTotals[self::queryTotalKey($args)] = max(0, $total);
+    }
+
+    public static function rememberedQueryTotal(array $args): ?int
+    {
+        $key = self::queryTotalKey($args);
+        return array_key_exists($key, self::$queryTotals) ? self::$queryTotals[$key] : null;
+    }
+
+    private static function queryTotalKey(array $args): string
+    {
+        foreach (['paged', 'posts_per_page', 'orderby', 'order', 'fields', 'no_found_rows', self::PRICE_ORDER_QUERY_VAR] as $key) {
+            unset($args[$key]);
+        }
+
+        self::sortQueryArgs($args);
+
+        return md5(serialize($args));
+    }
+
+    /** @param mixed $value */
+    private static function sortQueryArgs(&$value): void
+    {
+        if (!is_array($value)) {
+            return;
+        }
+
+        foreach ($value as &$child) {
+            self::sortQueryArgs($child);
+        }
+        unset($child);
+
+        if (array_keys($value) !== range(0, count($value) - 1)) {
+            ksort($value);
+        }
+    }
+
+    public static function looksLikePropertyCode(string $value): bool
     {
         $value = trim($value);
         if ($value === '' || strpos($value, ' ') !== false) {
@@ -798,6 +890,18 @@ class PropertySearchService implements ServiceInterface
         $code = sanitize_text_field($code);
         if ($code === '') {
             return 0;
+        }
+
+        if (\Homlity\PluginInmobiliario\Search\PropertyIndexQuery::isActive()) {
+            global $wpdb;
+            $indexedId = $wpdb->get_var($wpdb->prepare(
+                'SELECT hpi.post_id FROM ' . PropertyIndexSchema::tableName() . ' AS hpi WHERE hpi.code = %s OR hpi.sync_id = %s LIMIT 1',
+                $code,
+                $code
+            ));
+            if ($indexedId) {
+                return (int) $indexedId;
+            }
         }
 
         $posts = get_posts([
@@ -896,6 +1000,27 @@ class PropertySearchService implements ServiceInterface
 
             $price    = get_post_meta($post->ID, '_property_price_sale', true);
             $currency = get_post_meta($post->ID, '_property_currency_sale', true) ?: $currencyService->baseCurrency();
+            $operations = wp_get_post_terms($post->ID, PropertyTaxonomies::TAXONOMY_OPERATION);
+            $operationNames = !is_wp_error($operations) ? array_values(array_filter(array_map(static function ($term): string {
+                return $term instanceof \WP_Term ? trim((string) $term->name) : '';
+            }, $operations))) : [];
+            $priceLines = array_map(static function (array $line): array {
+                return [
+                    'label' => (string) ($line['label'] ?? ''),
+                    'amount' => (string) ($line['amount'] ?? ''),
+                ];
+            }, CardPriceResolver::forPost((int) $post->ID));
+            $location = [];
+            foreach ([PropertyTaxonomies::TAXONOMY_NEIGHBORHOOD, PropertyTaxonomies::TAXONOMY_CITY] as $taxonomy) {
+                $terms = wp_get_post_terms($post->ID, $taxonomy);
+                if (!is_wp_error($terms)) {
+                    foreach ($terms as $term) {
+                        if ($term instanceof \WP_Term && trim((string) $term->name) !== '') {
+                            $location[] = trim((string) $term->name);
+                        }
+                    }
+                }
+            }
 
             $data[] = [
                 'id'        => $post->ID,
@@ -905,9 +1030,13 @@ class PropertySearchService implements ServiceInterface
                 'lat'       => (float) $lat,
                 'lng'       => (float) $lng,
                 'price'     => $price ? homlity_plugin_apply_filters('homlity_plugin_format_price', null, $price, $currency) : '',
+                'operations' => $operationNames,
+                'prices'    => $priceLines,
                 'bedrooms'  => get_post_meta($post->ID, '_property_bedrooms', true),
                 'bathrooms' => get_post_meta($post->ID, '_property_bathrooms', true),
+                'parking'   => get_post_meta($post->ID, '_property_parking', true),
                 'area'      => get_post_meta($post->ID, '_property_area', true),
+                'location'  => array_values(array_unique($location)),
             ];
         }
 

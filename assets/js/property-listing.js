@@ -102,6 +102,8 @@
         this.view             = el.dataset.view || 'grid';
         this.mapInstance      = null;
         this.mapMarkers       = [];
+        this.mapLoadPromise   = null;
+        this.fetchController  = null;
 
         try {
             this.mapData = JSON.parse(el.dataset.mapData || '[]');
@@ -128,7 +130,8 @@
         this._initCardSwipers();
 
         if (this.view === 'map') {
-            this._initMap(this.mapData);
+            if (typeof L !== 'undefined') this._initMap(this.mapData);
+            else this._ensureLeaflet().then(function () { this._initMap(this.mapData); }.bind(this)).catch(function () {});
         }
     }
 
@@ -286,7 +289,8 @@
             if (mapBtn)  mapBtn.classList.add('is-active');
 
             if (!this.mapInstance) {
-                this._initMap(this.mapData);
+                if (typeof L !== 'undefined') this._initMap(this.mapData);
+                else this._ensureLeaflet().then(function () { this._initMap(this.mapData); }.bind(this)).catch(function () {});
             } else {
                 var self = this;
                 setTimeout(function () { self.mapInstance.invalidateSize(); }, 100);
@@ -308,8 +312,12 @@
 
     PropertyListing.prototype._fetch = function () {
         var self = this;
+        if (this.fetchController) this.fetchController.abort();
+        this.fetchController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var requestController = this.fetchController;
         var formParams = this._getFormParams();
         var orderby = this.sortSelect ? this.sortSelect.value : 'date';
+        var compareMode = new URLSearchParams(window.location.search).get('homlity_index_compare') || '';
 
         var body = new URLSearchParams(Object.assign({
             action:            'homlity_listing',
@@ -394,10 +402,13 @@
 
         this._setLoading(true);
 
-        fetch(this.ajaxUrl, {
+        var requestUrl = this.ajaxUrl || window.location.href;
+        if (compareMode) requestUrl += (requestUrl.indexOf('?') === -1 ? '?' : '&') + 'homlity_index_compare=' + encodeURIComponent(compareMode);
+        fetch(requestUrl, {
             method:  'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body:    body.toString(),
+            signal:  requestController ? requestController.signal : undefined,
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
@@ -424,9 +435,11 @@
                 self._updatePagination(d.pages);
                 self._syncBrowserUrl(orderby);
             })
-            .catch(function () {})
+            .catch(function (error) {
+                if (error && error.name === 'AbortError') return;
+            })
             .finally(function () {
-                self._setLoading(false);
+                if (self.fetchController === requestController) self._setLoading(false);
             });
     };
 
@@ -515,6 +528,45 @@
         this.pagination.innerHTML = html;
     };
 
+    PropertyListing.prototype._ensureLeaflet = function () {
+        if (typeof L !== 'undefined') return Promise.resolve();
+        if (this.mapLoadPromise) return this.mapLoadPromise;
+        var src = i18n.leafletUrl || '';
+        if (!src) return Promise.reject(new Error('Leaflet URL is not configured'));
+        var absoluteSrc = new URL(src, document.baseURI).href;
+        var existing = Array.prototype.slice.call(document.scripts).find(function (node) {
+            return node.src === absoluteSrc;
+        });
+        this.mapLoadPromise = new Promise(function (resolve, reject) {
+            if (existing) {
+                if (existing.dataset && existing.dataset.homlityLoaded === '1') {
+                    resolve();
+                    return;
+                }
+                existing.addEventListener('load', function () {
+                    if (existing.dataset) existing.dataset.homlityLoaded = '1';
+                    resolve();
+                }, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+                if (typeof L !== 'undefined') resolve();
+                return;
+            }
+            var script = document.createElement('script');
+            script.src = absoluteSrc;
+            script.async = true;
+            script.onload = function () {
+                if (script.dataset) script.dataset.homlityLoaded = '1';
+                resolve();
+            };
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+        return this.mapLoadPromise.catch(function (error) {
+            this.mapLoadPromise = null;
+            throw error;
+        }.bind(this));
+    };
+
     PropertyListing.prototype._initMap = function (properties) {
         if (!this.mapEl || typeof L === 'undefined') return;
 
@@ -550,19 +602,36 @@
     PropertyListing.prototype._addMarkers = function (properties) {
         var self = this;
 
-        properties.forEach(function (p) {
-            var featuresHtml = '';
-            if (p.bedrooms)  featuresHtml += '<span>' + p.bedrooms + ' hab.</span>';
-            if (p.bathrooms) featuresHtml += '<span>' + p.bathrooms + ' ba&#241;.</span>';
-            if (p.area)      featuresHtml += '<span>' + p.area + ' m&#178;</span>';
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[character];
+            });
+        }
 
-            var popup =
-                '<div class="homlity-map-popup">' +
-                    (p.thumbnail ? '<img src="' + p.thumbnail + '" alt="" class="homlity-map-popup__img">' : '') +
-                    '<a href="' + p.permalink + '" class="homlity-map-popup__title">' + p.title + '</a>' +
-                    (p.price ? '<span class="homlity-map-popup__price">' + p.price + '</span>' : '') +
-                    (featuresHtml ? '<div class="homlity-map-popup__features">' + featuresHtml + '</div>' : '') +
-                '</div>';
+        function popupFor(property) {
+            var operations = Array.isArray(property.operations) ? property.operations : [];
+            var prices = Array.isArray(property.prices) ? property.prices : [];
+            var location = Array.isArray(property.location) ? property.location : [];
+            var priceHtml = prices.map(function (price) {
+                return '<span class="homlity-map-popup__price-line">' + escapeHtml(price.label || '') + ': ' + escapeHtml(price.amount || '') + '</span>';
+            }).join('');
+            var features = [['bedrooms', 'hab.'], ['bathrooms', 'baños'], ['parking', 'parq.']]
+                .filter(function (feature) { return property[feature[0]] !== '' && property[feature[0]] != null; })
+                .map(function (feature) { return '<span><b>' + escapeHtml(property[feature[0]]) + '</b> ' + feature[1] + '</span>'; })
+                .join('');
+
+            return '<div class="homlity-map-popup">' +
+                (property.thumbnail ? '<img src="' + escapeHtml(property.thumbnail) + '" alt="" class="homlity-map-popup__img">' : '') +
+                '<a href="' + escapeHtml(property.permalink || '#') + '" class="homlity-map-popup__title">' + escapeHtml(property.title || '') + '</a>' +
+                (operations.length ? '<span class="homlity-map-popup__operation">' + escapeHtml(operations.join(' · ')) + '</span>' : '') +
+                (priceHtml || property.price ? '<div class="homlity-map-popup__prices">' + (priceHtml || '<span class="homlity-map-popup__price-line">' + escapeHtml(property.price) + '</span>') + '</div>' : '') +
+                (features ? '<div class="homlity-map-popup__features">' + features + '</div>' : '') +
+                (location.length ? '<span class="homlity-map-popup__location">' + escapeHtml(location.join(' · ')) + '</span>' : '') +
+            '</div>';
+        }
+
+        properties.forEach(function (p) {
+            var popup = popupFor(p);
 
             var marker = L.marker([p.lat, p.lng])
                 .addTo(self.mapInstance)
@@ -575,7 +644,8 @@
     PropertyListing.prototype._updateMap = function (properties) {
         if (!this.mapInstance) {
             if (this.view === 'map') {
-                this._initMap(properties);
+                if (typeof L !== 'undefined') this._initMap(properties);
+                else this._ensureLeaflet().then(function () { this._initMap(properties); }.bind(this)).catch(function () {});
             }
             return;
         }
