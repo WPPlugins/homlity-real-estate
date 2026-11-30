@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356
+class ComposerStaticInitc9035855fc1f2aa0bced8eb6abf239de
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -337,6 +337,7 @@ class ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356
         'Homlity\\PluginInmobiliario\\ErrorReporting\\OfficialPluginRegistry' => __DIR__ . '/../..' . '/src/ErrorReporting/OfficialPluginRegistry.php',
         'Homlity\\PluginInmobiliario\\Homologation\\EntityType' => __DIR__ . '/../..' . '/src/Homologation/EntityType.php',
         'Homlity\\PluginInmobiliario\\Homologation\\HomologationAdminPage' => __DIR__ . '/../..' . '/src/Homologation/HomologationAdminPage.php',
+        'Homlity\\PluginInmobiliario\\Homologation\\HomologationCliCommand' => __DIR__ . '/../..' . '/src/Homologation/HomologationCliCommand.php',
         'Homlity\\PluginInmobiliario\\Homologation\\HomologationRepository' => __DIR__ . '/../..' . '/src/Homologation/HomologationRepository.php',
         'Homlity\\PluginInmobiliario\\Homologation\\HomologationRestController' => __DIR__ . '/../..' . '/src/Homologation/HomologationRestController.php',
         'Homlity\\PluginInmobiliario\\Homologation\\HomologationService' => __DIR__ . '/../..' . '/src/Homologation/HomologationService.php',
@@ -486,11 +487,13 @@ class ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\PropertyTitleWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/PropertyTitleWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\PropertyVideoWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/PropertyVideoWidget.php',
         'Homlity\\PluginInmobiliario\\Integrations\\WPBakery\\Widgets\\SimulatorWidget' => __DIR__ . '/../..' . '/src/Integrations/WPBakery/Widgets/SimulatorWidget.php',
+        'Homlity\\PluginInmobiliario\\Listing\\FilterMultipleFields' => __DIR__ . '/../..' . '/src/Listing/FilterMultipleFields.php',
         'Homlity\\PluginInmobiliario\\Listing\\FilterPlaceholders' => __DIR__ . '/../..' . '/src/Listing/FilterPlaceholders.php',
         'Homlity\\PluginInmobiliario\\Listing\\HeroSliderConfig' => __DIR__ . '/../..' . '/src/Listing/HeroSliderConfig.php',
         'Homlity\\PluginInmobiliario\\Listing\\ListingConfig' => __DIR__ . '/../..' . '/src/Listing/ListingConfig.php',
         'Homlity\\PluginInmobiliario\\Listing\\ListingRenderer' => __DIR__ . '/../..' . '/src/Listing/ListingRenderer.php',
         'Homlity\\PluginInmobiliario\\Listing\\PaginationWindow' => __DIR__ . '/../..' . '/src/Listing/PaginationWindow.php',
+        'Homlity\\PluginInmobiliario\\Search\\NearbySuggestionService' => __DIR__ . '/../..' . '/src/Search/NearbySuggestionService.php',
         'Homlity\\PluginInmobiliario\\Search\\PropertyIndexAdminPage' => __DIR__ . '/../..' . '/src/Search/PropertyIndexAdminPage.php',
         'Homlity\\PluginInmobiliario\\Search\\PropertyIndexQuery' => __DIR__ . '/../..' . '/src/Search/PropertyIndexQuery.php',
         'Homlity\\PluginInmobiliario\\Search\\PropertyIndexRebuilder' => __DIR__ . '/../..' . '/src/Search/PropertyIndexRebuilder.php',
@@ -684,9 +687,9 @@ class ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit7fd3ccf31ef164bac66a83a6910a3356::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc9035855fc1f2aa0bced8eb6abf239de::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc9035855fc1f2aa0bced8eb6abf239de::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc9035855fc1f2aa0bced8eb6abf239de::$classMap;
 
         }, null, ClassLoader::class);
     }
