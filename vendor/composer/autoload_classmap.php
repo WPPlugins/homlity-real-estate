@@ -434,6 +434,7 @@ return array(
     'Homlity\\PluginInmobiliario\\Services\\MediaFilenameService' => $baseDir . '/src/Services/MediaFilenameService.php',
     'Homlity\\PluginInmobiliario\\Services\\MediaGalleryAssets' => $baseDir . '/src/Services/MediaGalleryAssets.php',
     'Homlity\\PluginInmobiliario\\Services\\NinjaWhatsAppPropertyOverrideService' => $baseDir . '/src/Services/NinjaWhatsAppPropertyOverrideService.php',
+    'Homlity\\PluginInmobiliario\\Services\\PhoneNumberService' => $baseDir . '/src/Services/PhoneNumberService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyAjaxService' => $baseDir . '/src/Services/PropertyAjaxService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyAnalyticsCleanupService' => $baseDir . '/src/Services/PropertyAnalyticsCleanupService.php',
     'Homlity\\PluginInmobiliario\\Services\\PropertyAnalyticsService' => $baseDir . '/src/Services/PropertyAnalyticsService.php',
